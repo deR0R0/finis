@@ -1,0 +1,298 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		85443700B6F4CF5CFC7FE444 /* FinisCore in Frameworks */ = {isa = PBXBuildFile; productRef = 503166BAD4941FED55A4E8C2 /* FinisCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		215C42F06753474CFAFD747D /* Finis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Finis.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		9585C5F71650563B9A051841 /* Exceptions for Finis */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Finis.entitlements,
+			);
+			target = 579BF09655AF43CF584C5CCC /* Finis */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		F346538559D33DEBEF8B524F /* Finis */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				9585C5F71650563B9A051841 /* Exceptions for Finis */,
+			);
+			path = Finis;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C9DAB5FDFF5F19D691EE8DE8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				85443700B6F4CF5CFC7FE444 /* FinisCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		CDD7D8828CC43FE816F9D724 = {
+			isa = PBXGroup;
+			children = (
+				F346538559D33DEBEF8B524F /* Finis */,
+				A098F18DE8F33D81E369D1E4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A098F18DE8F33D81E369D1E4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				215C42F06753474CFAFD747D /* Finis.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		579BF09655AF43CF584C5CCC /* Finis */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A87D4FD4218C1A3253812052 /* Build configuration list for PBXNativeTarget "Finis" */;
+			buildPhases = (
+				82D18279CA4E9FDCB9F3F65A /* Sources */,
+				C9DAB5FDFF5F19D691EE8DE8 /* Frameworks */,
+				5FC3C6581C2F33A832077E4B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F346538559D33DEBEF8B524F /* Finis */,
+			);
+			name = Finis;
+			packageProductDependencies = (
+				503166BAD4941FED55A4E8C2 /* FinisCore */,
+			);
+			productName = Finis;
+			productReference = 215C42F06753474CFAFD747D /* Finis.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2BABDD22370C472AA1EC64AD /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					579BF09655AF43CF584C5CCC = {
+						CreatedOnToolsVersion = 27.2;
+					};
+				};
+			};
+			buildConfigurationList = F29422E5E4EE2F2054E0F139 /* Build configuration list for PBXProject "Finis" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CDD7D8828CC43FE816F9D724;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				54DE53252D59F98738BDBD43 /* XCLocalSwiftPackageReference "FinisCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A098F18DE8F33D81E369D1E4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				579BF09655AF43CF584C5CCC /* Finis */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5FC3C6581C2F33A832077E4B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		82D18279CA4E9FDCB9F3F65A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2CE7A13238E1AB6435E0B90F /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		31B9710A6674308F8309496D /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				COPY_PHASE_STRIP = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		25F96153F58BD969997E8256 /* Target Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				CODE_SIGN_ENTITLEMENTS = Finis/Finis.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Finis";
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				ONLY_ACTIVE_ARCH = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rorozee1.finis;
+				PRODUCT_NAME = Finis;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		1DBC855F159FEA57D6DC7C75 /* Target Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				CODE_SIGN_ENTITLEMENTS = Finis/Finis.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Finis";
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rorozee1.finis;
+				PRODUCT_NAME = Finis;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F29422E5E4EE2F2054E0F139 /* Build configuration list for PBXProject "Finis" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2CE7A13238E1AB6435E0B90F /* Project Debug */,
+				31B9710A6674308F8309496D /* Project Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A87D4FD4218C1A3253812052 /* Build configuration list for PBXNativeTarget "Finis" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				25F96153F58BD969997E8256 /* Target Debug */,
+				1DBC855F159FEA57D6DC7C75 /* Target Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		54DE53252D59F98738BDBD43 /* XCLocalSwiftPackageReference "FinisCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/FinisCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		503166BAD4941FED55A4E8C2 /* FinisCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 54DE53252D59F98738BDBD43 /* XCLocalSwiftPackageReference "FinisCore" */;
+			productName = FinisCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 2BABDD22370C472AA1EC64AD /* Project object */;
+}

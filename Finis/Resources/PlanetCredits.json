@@ -1,0 +1,416 @@
+[
+  {
+    "asset": "mercury-map",
+    "body": "mercury",
+    "title": "Mercury MESSENGER MDIS Basemap MD3 Color Global Mosaic 665m",
+    "credit": "NASA/JHUAPL/Carnegie Institution of Washington; USGS Astrogeology",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m.tif",
+    "notes": "3-filter (996/749/433 nm) color mosaic; colors are mildly enhanced relative to true color. Downsampled from 23040x11520."
+  },
+  {
+    "asset": "venus-map",
+    "body": "venus",
+    "title": "Venus Magellan C3-MDIR Colorized Global Mosaic 4641m",
+    "credit": "NASA/JPL; USGS Astrogeology",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Venus_Magellan_C3-MDIR_Colorized_Global_Mosaic_4641m.tif",
+    "notes": "Radar (SAR) surface mosaic, colorized orange after Venera lander imagery. Not a visible-light cloud-top map: no public-domain global equirectangular cloud-top image map was found."
+  },
+  {
+    "asset": "earth-map",
+    "body": "earth",
+    "title": "Blue Marble Next Generation (January 2004, base, no clouds)",
+    "credit": "NASA Earth Observatory (Reto Stockli)",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/january/world.200401.3x5400x2700.jpg",
+    "notes": "MODIS composite; cloud-free surface. Downsampled from 5400x2700."
+  },
+  {
+    "asset": "mars-map",
+    "body": "mars",
+    "title": "Mars Viking Colorized Global Mosaic 925m",
+    "credit": "NASA/JPL; USGS Astrogeology",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Mars_Viking_ClrMosaic_global_925m.tif",
+    "notes": "Viking Orbiter color mosaic. Downsampled from 23059x11530."
+  },
+  {
+    "asset": "jupiter-map",
+    "body": "jupiter",
+    "title": "Cassini's Best Maps of Jupiter (Cylindrical Map), PIA07782",
+    "credit": "NASA/JPL/Space Science Institute",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA07782",
+    "notes": "True-color Cassini ISS cylindrical map. Downsampled from 3601x1801."
+  },
+  {
+    "asset": "saturn-map",
+    "body": "saturn",
+    "title": "Saturn 2k texture",
+    "credit": "Solar System Scope / INOVE",
+    "license": "CC BY 4.0",
+    "sourceURL": "https://www.solarsystemscope.com/textures/download/2k_saturn.jpg",
+    "notes": "Fallback: no public-domain global equirectangular Saturn color map found. Derived from NASA Cassini imagery. Attribution required."
+  },
+  {
+    "asset": "saturn-rings",
+    "body": "saturn",
+    "title": "A Full Sweep of Saturn's Rings, PIA11142",
+    "credit": "NASA/JPL/Space Science Institute",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA11142",
+    "notes": "Real Cassini natural-color radial mosaic, left to right C ring -> B ring -> Cassini Division -> A ring -> F ring (~65,700 km span). Lit-side view; no alpha channel; black background between rings. Resized to 2048x243 (aspect preserved) from 12126x1439. Inner edge (D ring) not included."
+  },
+  {
+    "asset": "uranus-map",
+    "body": "uranus",
+    "title": "Uranus 2k texture",
+    "credit": "Solar System Scope / INOVE",
+    "license": "CC BY 4.0",
+    "sourceURL": "https://www.solarsystemscope.com/textures/download/2k_uranus.jpg",
+    "notes": "Nearly featureless, derived from Voyager 2 imagery. Attribution required."
+  },
+  {
+    "asset": "neptune-map",
+    "body": "neptune",
+    "title": "Neptune 2k texture",
+    "credit": "Solar System Scope / INOVE",
+    "license": "CC BY 4.0",
+    "sourceURL": "https://www.solarsystemscope.com/textures/download/2k_neptune.jpg",
+    "notes": "Derived from Voyager 2 imagery (bands + Great Dark Spot). Attribution required."
+  },
+  {
+    "asset": "pluto-map",
+    "body": "pluto",
+    "title": "Pluto Global Color Map (New Horizons Ralph/MVIC)",
+    "credit": "NASA/JHUAPL/SwRI",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://www.nasa.gov/image-article/pluto-global-color-map/",
+    "notes": "Source is only 1041x521; resized to 1024x512. Southern latitudes (~below 38S) never imaged: filled black in source. Higher-res grayscale alternative: https://planetarymaps.usgs.gov/mosaic/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif"
+  },
+  {
+    "asset": "charon-map",
+    "body": "charon",
+    "title": "Charon New Horizons LORRI/MVIC Global Mosaic 300m",
+    "credit": "NASA/JHUAPL/SwRI/LPI; USGS Astrogeology",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
+    "notes": "Grayscale. Southern hemisphere not imaged (black). Downsampled from 12693x6347."
+  },
+  {
+    "asset": "ceres-map",
+    "body": "ceres",
+    "title": "Ceres Dawn FC DLR Global Mosaic 20ppd (Oct 2015)",
+    "credit": "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA; USGS Astrogeology",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Ceres_Dawn_FC_DLR_global_20ppd_Oct2015.tif",
+    "notes": "Grayscale (clear filter); Ceres is nearly neutral gray. Source 7383x3691 resized to 2048x1024."
+  },
+  {
+    "asset": "vesta-map",
+    "body": "vesta",
+    "title": "Vesta Dawn FC HAMO Global Mosaic 74ppd",
+    "credit": "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA; USGS Astrogeology",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Vesta_Dawn_FC_HAMO_Mosaic_Global_74ppd.tif",
+    "notes": "Grayscale. Downsampled from 26704x13352."
+  },
+  {
+    "asset": "moon-map",
+    "body": "moon",
+    "title": "CGI Moon Kit: LROC WAC color mosaic with poles (4k)",
+    "credit": "NASA's Scientific Visualization Studio / LRO LROC team",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://svs.gsfc.nasa.gov/4720",
+    "notes": "Downloaded lroc_color_poles_4k.tif (4096x2048)."
+  },
+  {
+    "asset": "io-map",
+    "body": "io",
+    "title": "Io Galileo SSI/Voyager Global Mosaic Color Merge 1km",
+    "credit": "NASA/JPL/USGS",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Io_GalileoSSI-Voyager_Global_Mosaic_ClrMerge_1km.tif",
+    "notes": "Color. Downsampled from 11445x5723."
+  },
+  {
+    "asset": "europa-map",
+    "body": "europa",
+    "title": "Europa Voyager/Galileo SSI Global Mosaic 500m",
+    "credit": "NASA/JPL/USGS",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif",
+    "notes": "Grayscale; small polar gaps."
+  },
+  {
+    "asset": "ganymede-map",
+    "body": "ganymede",
+    "title": "Ganymede Voyager/Galileo SSI Global Mosaic 1km",
+    "credit": "NASA/JPL/USGS",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Ganymede_Voyager_GalileoSSI_global_mosaic_1km.tif",
+    "notes": "Grayscale; small polar gaps."
+  },
+  {
+    "asset": "callisto-map",
+    "body": "callisto",
+    "title": "Callisto Voyager/Galileo SSI Global Mosaic 1km",
+    "credit": "NASA/JPL/USGS",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif",
+    "notes": "Grayscale; small polar gaps (black)."
+  },
+  {
+    "asset": "titan-map",
+    "body": "titan",
+    "title": "Titan Cassini ISS Global Mosaic 4km (P19658)",
+    "credit": "NASA/JPL-Caltech/Space Science Institute; USGS Astrogeology",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Titan_ISS_P19658_Mosaic_Global_4km.tif",
+    "notes": "Grayscale 938 nm near-infrared surface map (sees through haze); visually Titan is an orange haze ball — consider tinting orange / adding haze in the shader."
+  },
+  {
+    "asset": "enceladus-map",
+    "body": "enceladus",
+    "title": "Enceladus Cassini ISS Global Mosaic 110m",
+    "credit": "NASA/JPL-Caltech/Space Science Institute; USGS Astrogeology",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Enceladus_Cassini_mosaic_global_110m.tif",
+    "notes": "Grayscale. Downsampled from 14401x7201."
+  },
+  {
+    "asset": "triton-map",
+    "body": "triton",
+    "title": "Triton Voyager 2 Color Mosaic (Global Fill) 600m",
+    "credit": "NASA/JPL/USGS",
+    "license": "Public domain (USGS/NASA)",
+    "sourceURL": "https://planetarymaps.usgs.gov/mosaic/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif",
+    "notes": "Color; Voyager 2 saw only the southern hemisphere well; the northern region is unimaged (black)."
+  },
+  {
+    "asset": "mercury-photo",
+    "body": "mercury",
+    "title": "Mercury as Never Seen Before, PIA11245",
+    "credit": "NASA/JHUAPL/Carnegie Institution of Washington",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA11245",
+    "notes": "MESSENGER 2008 flyby."
+  },
+  {
+    "asset": "venus-photo",
+    "body": "venus",
+    "title": "Venus from Mariner 10, PIA23791",
+    "credit": "NASA/JPL-Caltech",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA23791",
+    "notes": "Cropped to the left panel of the side-by-side release (2020 reprocessing of 1974 Mariner 10 data)."
+  },
+  {
+    "asset": "mars-photo",
+    "body": "mars",
+    "title": "Global Color Views of Mars, PIA00407",
+    "credit": "NASA/JPL/USGS",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA00407",
+    "notes": "Viking Orbiter mosaic (Valles Marineris)."
+  },
+  {
+    "asset": "jupiter-photo",
+    "body": "jupiter",
+    "title": "High Resolution Globe of Jupiter, PIA02873",
+    "credit": "NASA/JPL/University of Arizona",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA02873",
+    "notes": "Cassini 2000; center-cropped to square."
+  },
+  {
+    "asset": "saturn-photo",
+    "body": "saturn",
+    "title": "The Greatest Saturn Portrait ...Yet, PIA06193",
+    "credit": "NASA/JPL/Space Science Institute",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA06193",
+    "notes": "Cassini 2004 natural-color mosaic; wide aspect kept (1024x523)."
+  },
+  {
+    "asset": "uranus-photo",
+    "body": "uranus",
+    "title": "Uranus as seen by NASA's Voyager 2, PIA18182",
+    "credit": "NASA/JPL-Caltech",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA18182",
+    "notes": ""
+  },
+  {
+    "asset": "neptune-photo",
+    "body": "neptune",
+    "title": "Neptune Full Disk View, PIA01492",
+    "credit": "NASA/JPL",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA01492",
+    "notes": "Voyager 2, 1989."
+  },
+  {
+    "asset": "pluto-photo",
+    "body": "pluto",
+    "title": "Pluto in True Color, PIA19857",
+    "credit": "NASA/JHUAPL/SwRI",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA19857",
+    "notes": "New Horizons 2015; center-cropped to square."
+  },
+  {
+    "asset": "charon-photo",
+    "body": "charon",
+    "title": "Charon in Enhanced Color, PIA19968",
+    "credit": "NASA/JHUAPL/SwRI",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA19968",
+    "notes": "Enhanced color."
+  },
+  {
+    "asset": "ceres-photo",
+    "body": "ceres",
+    "title": "High Resolution Ceres View, PIA21906",
+    "credit": "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA21906",
+    "notes": "Dawn."
+  },
+  {
+    "asset": "vesta-photo",
+    "body": "vesta",
+    "title": "Full-Frame Image of Vesta, PIA14317",
+    "credit": "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA14317",
+    "notes": "Dawn."
+  },
+  {
+    "asset": "moon-photo",
+    "body": "moon",
+    "title": "Earth's Moon, PIA00405",
+    "credit": "NASA/JPL/USGS",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA00405",
+    "notes": "Galileo."
+  },
+  {
+    "asset": "io-photo",
+    "body": "io",
+    "title": "Global image of Io (true color), PIA02308",
+    "credit": "NASA/JPL/University of Arizona",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA02308",
+    "notes": "Galileo."
+  },
+  {
+    "asset": "europa-photo",
+    "body": "europa",
+    "title": "Natural and False Color Views of Europa, PIA00502",
+    "credit": "NASA/JPL/DLR",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA00502",
+    "notes": "Galileo; cropped to the left (natural color) panel, 1000x1000."
+  },
+  {
+    "asset": "ganymede-photo",
+    "body": "ganymede",
+    "title": "Ganymede Color Global, PIA00716",
+    "credit": "NASA/JPL",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA00716",
+    "notes": "Galileo; 800x800 source size."
+  },
+  {
+    "asset": "callisto-photo",
+    "body": "callisto",
+    "title": "Global Callisto in Color, PIA03456",
+    "credit": "NASA/JPL/DLR",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA03456",
+    "notes": "Galileo; 740x753 source size."
+  },
+  {
+    "asset": "titan-photo",
+    "body": "titan",
+    "title": "Hazy Orange Orb, PIA14602",
+    "credit": "NASA/JPL-Caltech/Space Science Institute",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA14602",
+    "notes": "Cassini natural color."
+  },
+  {
+    "asset": "enceladus-photo",
+    "body": "enceladus",
+    "title": "Enceladus the Storyteller, PIA07800",
+    "credit": "NASA/JPL/Space Science Institute",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA07800",
+    "notes": "Cassini; aspect kept (811x1024)."
+  },
+  {
+    "asset": "triton-photo",
+    "body": "triton",
+    "title": "Global Color Mosaic of Triton, PIA00317",
+    "credit": "NASA/JPL/USGS",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA00317",
+    "notes": "Voyager 2; aspect kept (1024x796); limb partially cut in source."
+  },
+  {
+    "asset": "earth-photo",
+    "body": "earth",
+    "title": "The Blue Marble (Apollo 17, AS17-148-22727)",
+    "credit": "NASA/Apollo 17 crew",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://images.nasa.gov/details/as17-148-22727",
+    "notes": "Resized from 4579x4579."
+  },
+  {
+    "asset": "kepler-186f-art",
+    "body": "kepler-186f",
+    "title": "Kepler-186f, the First Earth-size Planet in the Habitable Zone (Artist's Concept), PIA17999",
+    "credit": "NASA Ames/SETI Institute/JPL-Caltech",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA17999",
+    "notes": "Artist's concept — not a photograph"
+  },
+  {
+    "asset": "kepler-452b-art",
+    "body": "kepler-452b",
+    "title": "Soaking up the Rays of a Sun-like Star (Artist's Concept), PIA19824",
+    "credit": "NASA Ames/JPL-Caltech/T. Pyle",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA19824",
+    "notes": "Artist's concept — not a photograph"
+  },
+  {
+    "asset": "55-cancri-e-art",
+    "body": "55-cancri-e",
+    "title": "55 Cancri e with Atmosphere (Artist's Concept), PIA22069",
+    "credit": "NASA/JPL-Caltech",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA22069",
+    "notes": "Artist's concept — not a photograph"
+  },
+  {
+    "asset": "trappist-1e-art",
+    "body": "trappist-1e",
+    "title": "Trappist-1 e (Artist's Concept)",
+    "credit": "Artwork: NASA, ESA, CSA, STScI, Joseph Olmsted (STScI)",
+    "license": "Public domain (NASA/STScI; no copyright asserted unless noted) — credit required",
+    "sourceURL": "https://science.nasa.gov/asset/webb/trappist-1-e-artists-concept/",
+    "notes": "Artist's concept — not a photograph. Webb/STScI artwork rather than JPL-Caltech; shows planet transiting its flaring star."
+  },
+  {
+    "asset": "proxima-b-art",
+    "body": "proxima-b",
+    "title": "Artist's impression of the planet orbiting Proxima Centauri (eso1629a)",
+    "credit": "ESO/M. Kornmesser",
+    "license": "CC BY 4.0",
+    "sourceURL": "https://www.eso.org/public/images/eso1629a/",
+    "notes": "Artist's concept — not a photograph. No NASA/JPL-Caltech Proxima b illustration available; ESO artwork used (attribution required). Surface view, not a globe."
+  }
+]

@@ -1,0 +1,70 @@
+import Foundation
+
+public enum FocusTimerError: Error, Equatable, Sendable {
+    case alreadyRunning
+    case invalidDuration
+}
+
+public struct FocusTimer: Sendable {
+    public enum Phase: Equatable, Sendable {
+        case idle
+        case running(FocusSession)
+        case completed(SessionOutcome)
+        case abandoned(FocusSession)
+    }
+
+    public private(set) var phase: Phase
+    private let durationPolicy: SessionDurationPolicy
+
+    public init(
+        restoring session: FocusSession? = nil,
+        durationPolicy: SessionDurationPolicy = .standard
+    ) {
+        self.phase = session.map(Phase.running) ?? .idle
+        self.durationPolicy = durationPolicy
+    }
+
+    public mutating func start(
+        duration: TimeInterval,
+        at date: Date
+    ) throws(FocusTimerError) {
+        if case .running = phase {
+            throw .alreadyRunning
+        }
+        guard durationPolicy.contains(duration) else {
+            throw .invalidDuration
+        }
+        phase = .running(FocusSession(startedAt: date, plannedDuration: duration))
+    }
+
+    @discardableResult
+    public mutating func tick(
+        at date: Date,
+        rewardPolicy: some RewardPolicy
+    ) -> SessionOutcome? {
+        guard case let .running(session) = phase, session.isComplete(at: date) else {
+            return nil
+        }
+        let outcome = SessionOutcome(
+            session: session,
+            completedAt: date,
+            coinsEarned: rewardPolicy.coins(forFocusedDuration: session.plannedDuration)
+        )
+        phase = .completed(outcome)
+        return outcome
+    }
+
+    public mutating func abandon() {
+        guard case let .running(session) = phase else { return }
+        phase = .abandoned(session)
+    }
+
+    public mutating func reset() {
+        switch phase {
+        case .completed, .abandoned:
+            phase = .idle
+        case .idle, .running:
+            break
+        }
+    }
+}
