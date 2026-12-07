@@ -1,0 +1,448 @@
+openapi: 3.1.0
+info:
+  title: Finis Sync API
+  version: 1.0.0
+  summary: Shares focus sessions and Deep Focus website lists between the Finis app and browser extensions.
+  description: |
+    One account per person. The Finis app (macOS now, Windows later) creates the account and
+    is the source of truth for focus sessions. Browser extensions pair with it and follow along.
+
+    ## Authentication
+    Device pairing, then Bearer tokens:
+
+    1. The app calls `POST /v1/devices/pair` without a token. The server creates an account and an
+       app device and returns the app's token plus a short-lived pairing code. Later calls with the
+       app's token issue fresh codes for the same account.
+    2. The user types the code into the extension, which calls `POST /v1/devices/redeem` and receives
+       its own device token.
+    3. Every other request sends `Authorization: Bearer <token>`. Tokens are opaque, long-lived and
+       revocable per device. A `401` means the token is no longer valid and the client must pair again.
+
+    ## Concurrency and change notification
+    Mutable resources carry a strong `ETag`. Clients send `If-None-Match` on reads (a `304` has no body)
+    and `If-Match` on writes (a mismatch returns `412`). `GET /v1/focus/state?wait=N` long-polls: when the
+    `If-None-Match` ETag is still current, the server holds the request for up to `N` seconds and answers
+    `200` as soon as the state changes, or `304` when the wait elapses.
+
+    ## Rate limits
+    Limits are per token (per IP for unauthenticated endpoints). Defaults the server should start with:
+    `POST /v1/devices/pair` 10/hour, `POST /v1/devices/redeem` 5/minute and 20/hour, everything else
+    120/minute. A long-poll counts once. Exceeding a limit returns `429` with `Retry-After` (seconds);
+    clients must wait at least that long and otherwise back off exponentially (30 s doubling to 15 min,
+    with jitter) on `429`, `5xx` and network errors. Responses may include `RateLimit-Limit`,
+    `RateLimit-Remaining` and `RateLimit-Reset`.
+
+    ## Versioning
+    The major version is in the path (`/v1`). Within a major version changes are additive only: new
+    endpoints, new optional request fields, new response fields. Clients must ignore unknown response
+    fields and tolerate missing optional ones; servers must ignore unknown request fields. New enum
+    values (for example a new `mode`) are a breaking change and require `/v2`. `GET /v1/health`
+    advertises the supported versions so clients can warn before an upgrade is required.
+
+    ## Conventions
+    JSON bodies, UTF-8. Timestamps are RFC 3339 in UTC. Domains are lowercase bare hosts (no scheme,
+    port, path or leading `www.`) and match their subdomains.
+servers:
+  - url: https://sync.finis.app
+    description: Production (planned)
+  - url: http://localhost:8080
+    description: Local development
+tags:
+  - name: Devices
+  - name: Focus
+  - name: Deep Focus
+  - name: Meta
+security:
+  - bearerAuth: []
+
+paths:
+  /v1/health:
+    get:
+      tags: [Meta]
+      operationId: getHealth
+      summary: Liveness and version information
+      security: []
+      responses:
+        '200':
+          description: The server is up.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /v1/devices/pair:
+    post:
+      tags: [Devices]
+      operationId: createPairingCode
+      summary: Create an account (first call) or a pairing code for an existing account
+      description: |
+        Called by the Finis app. Without `Authorization`, creates a new account and app device and
+        returns its token alongside the first pairing code. With the app's Bearer token, returns a new
+        pairing code for the same account and omits `device`. Codes are single-use, 8 Crockford
+        base32 characters (shown as `ABCD-EFGH`) and expire after 10 minutes.
+      security:
+        - {}
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PairRequest' }
+      responses:
+        '201':
+          description: Pairing code created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PairResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /v1/devices/redeem:
+    post:
+      tags: [Devices]
+      operationId: redeemPairingCode
+      summary: Exchange a pairing code for a device token
+      description: Called by the extension. Consumes the code and registers a new device on the account.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RedeemRequest' }
+      responses:
+        '201':
+          description: Device registered.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceCredentials' }
+        '400':
+          description: Malformed body or unknown code (`pairing_code_invalid`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '410':
+          description: The code expired or was already used (`pairing_code_expired`).
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /v1/focus/state:
+    get:
+      tags: [Focus]
+      operationId: getFocusState
+      summary: Current focus session, with optional long-poll
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
+        - name: wait
+          in: query
+          required: false
+          description: Seconds to hold the request while `If-None-Match` is current. Ignored without it.
+          schema: { type: integer, minimum: 0, maximum: 30, default: 0 }
+      responses:
+        '200':
+          description: The current state.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FocusState' }
+        '304': { $ref: '#/components/responses/NotModified' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    put:
+      tags: [Focus]
+      operationId: putFocusState
+      summary: Start or end a session (called by the app)
+      description: |
+        The app sends the full state when a session starts (`active: true`) and when it ends or is
+        abandoned (`active: false`). The server assigns `revision` and `updatedAt`, then wakes
+        long-polling clients.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FocusStateInput' }
+      responses:
+        '200':
+          description: Stored.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FocusState' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /v1/deep-focus/websites:
+    get:
+      tags: [Deep Focus]
+      operationId: getDeepFocusWebsites
+      summary: The filter mode and both domain lists
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          description: The lists. A new account starts with the default lists.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeepFocusWebsites' }
+        '304': { $ref: '#/components/responses/NotModified' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    put:
+      tags: [Deep Focus]
+      operationId: putDeepFocusWebsites
+      summary: Replace the mode and both lists
+      description: |
+        Full replacement; both lists are always sent so switching modes never loses either.
+        The server normalizes and dedupes domains and returns the stored result. Clients should send
+        `If-Match`; on `412` they fetch the current copy and reapply or discard their edit.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeepFocusWebsitesInput' }
+      responses:
+        '200':
+          description: Stored.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeepFocusWebsites' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '412': { $ref: '#/components/responses/PreconditionFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Opaque device token from `pair` (app) or `redeem` (extension).
+
+  parameters:
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      description: ETag from a previous response.
+      schema: { type: string }
+    IfMatch:
+      name: If-Match
+      in: header
+      required: false
+      description: ETag the write is based on. Recommended; omitting it means last write wins.
+      schema: { type: string }
+
+  headers:
+    ETag:
+      description: Strong validator for the returned representation.
+      schema: { type: string, examples: ['"7"'] }
+    RetryAfter:
+      description: Seconds to wait before retrying.
+      schema: { type: integer, minimum: 1 }
+
+  responses:
+    NotModified:
+      description: Unchanged since the given ETag (or the long-poll elapsed). No body.
+      headers:
+        ETag: { $ref: '#/components/headers/ETag' }
+    BadRequest:
+      description: The request is malformed or fails validation (`invalid_request`).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Missing, invalid or revoked token (`unauthorized`). Pair again.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    PreconditionFailed:
+      description: '`If-Match` no longer matches (`precondition_failed`). Fetch and retry.'
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    RateLimited:
+      description: Too many requests (`rate_limited`).
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unavailable:
+      description: The server is starting, draining or degraded.
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
+  schemas:
+    Problem:
+      description: RFC 9457 problem details with a stable machine-readable `code`.
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri-reference, examples: ['https://finis.app/problems/pairing-code-expired'] }
+        title: { type: string, examples: ['Pairing code expired'] }
+        status: { type: integer, examples: [410] }
+        detail: { type: string, description: Human-readable explanation safe to show to users. }
+        code:
+          type: string
+          description: Clients switch on this, not on `title`. New codes may be added.
+          examples: [invalid_request, unauthorized, pairing_code_invalid, pairing_code_expired, precondition_failed, rate_limited, internal]
+        requestId: { type: string, description: Correlates with server logs. }
+
+    Health:
+      type: object
+      required: [status, apiVersions, time]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        apiVersions: { type: array, items: { type: string }, examples: [[v1]] }
+        serverVersion: { type: string, examples: ['1.0.0'] }
+        time: { type: string, format: date-time }
+
+    Platform:
+      type: string
+      description: Client kind. Unknown values must be accepted and stored as-is.
+      examples: [macos-app, windows-app, chromium-extension]
+
+    DeviceInfo:
+      type: object
+      required: [name, platform]
+      properties:
+        name: { type: string, maxLength: 80, examples: ['Finis Focus on macOS'] }
+        platform: { $ref: '#/components/schemas/Platform' }
+        clientVersion: { type: string, maxLength: 40, examples: ['0.1.0'] }
+
+    Device:
+      type: object
+      required: [deviceId, token]
+      properties:
+        deviceId: { type: string, examples: [dev_01HZX3] }
+        token: { type: string, description: Shown once. Store it in the platform keychain where available. }
+        tokenType: { type: string, const: Bearer }
+
+    PairRequest:
+      type: object
+      properties:
+        device:
+          $ref: '#/components/schemas/DeviceInfo'
+          description: Required when creating an account (no `Authorization`); ignored otherwise.
+
+    PairResponse:
+      type: object
+      required: [accountId, pairingCode, expiresAt]
+      properties:
+        accountId: { type: string, examples: [acc_01HZX3] }
+        pairingCode: { type: string, pattern: '^[0-9A-HJKMNP-TV-Z]{4}-?[0-9A-HJKMNP-TV-Z]{4}$', examples: [K7QM-4TZX] }
+        expiresAt: { type: string, format: date-time }
+        device:
+          $ref: '#/components/schemas/Device'
+          description: Present only when this call created the account.
+
+    RedeemRequest:
+      type: object
+      required: [code, device]
+      properties:
+        code: { type: string, description: Case-insensitive; a dash is optional., examples: [K7QM4TZX] }
+        device: { $ref: '#/components/schemas/DeviceInfo' }
+
+    DeviceCredentials:
+      allOf:
+        - $ref: '#/components/schemas/Device'
+        - type: object
+          required: [accountId, tokenType]
+          properties:
+            accountId: { type: string }
+
+    Domain:
+      type: string
+      description: Lowercase bare host; matches the host and its subdomains.
+      maxLength: 253
+      pattern: '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$'
+      examples: [youtube.com]
+
+    FilterMode:
+      type: string
+      enum: [blocklist, allowlist]
+      description: '`blocklist` blocks `blockedDomains`; `allowlist` blocks everything except `allowedDomains`.'
+
+    DeepFocus:
+      type: object
+      required: [mode, blockedDomains, allowedDomains]
+      properties:
+        mode: { $ref: '#/components/schemas/FilterMode' }
+        blockedDomains: { type: array, maxItems: 500, uniqueItems: true, items: { $ref: '#/components/schemas/Domain' } }
+        allowedDomains: { type: array, maxItems: 500, uniqueItems: true, items: { $ref: '#/components/schemas/Domain' } }
+
+    DeepFocusWebsitesInput:
+      $ref: '#/components/schemas/DeepFocus'
+
+    DeepFocusWebsites:
+      allOf:
+        - $ref: '#/components/schemas/DeepFocus'
+        - type: object
+          required: [updatedAt]
+          properties:
+            updatedAt: { type: string, format: date-time }
+            updatedBy: { type: string, description: deviceId of the last writer. }
+
+    FocusStateInput:
+      type: object
+      required: [active]
+      description: When `active` is true, `sessionId`, `startedAt` and `endsAt` are required.
+      properties:
+        active: { type: boolean }
+        sessionId: { type: [string, 'null'], maxLength: 64, description: Client-generated UUID of the session. }
+        startedAt: { type: [string, 'null'], format: date-time }
+        endsAt: { type: [string, 'null'], format: date-time, description: Planned end. Clients stop blocking at this time even if offline. }
+        deepFocus:
+          description: Filter in force for this session. `null` means clients use their stored Deep Focus lists.
+          oneOf:
+            - $ref: '#/components/schemas/DeepFocus'
+            - type: 'null'
+      if:
+        properties: { active: { const: true } }
+      then:
+        required: [sessionId, startedAt, endsAt]
+
+    FocusState:
+      allOf:
+        - $ref: '#/components/schemas/FocusStateInput'
+        - type: object
+          required: [sessionId, startedAt, endsAt, deepFocus, revision, updatedAt]
+          properties:
+            revision: { type: integer, minimum: 0, description: Increments on every change; the ETag derives from it. }
+            updatedAt: { type: string, format: date-time }
+      examples:
+        - active: true
+          sessionId: 3f0c9a8e-5d7b-4c21-9a5e-0d6c1b2a7f10
+          startedAt: '2025-01-01T09:00:00Z'
+          endsAt: '2025-01-01T09:25:00Z'
+          deepFocus:
+            mode: blocklist
+            blockedDomains: [youtube.com, reddit.com]
+            allowedDomains: [github.com]
+          revision: 42
+          updatedAt: '2025-01-01T09:00:00Z'
+        - active: false
+          sessionId: null
+          startedAt: null
+          endsAt: null
+          deepFocus: null
+          revision: 43
+          updatedAt: '2025-01-01T09:25:00Z'

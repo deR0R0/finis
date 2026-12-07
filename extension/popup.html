@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Finis Focus</title>
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <div class="starfield" aria-hidden="true"></div>
+    <main class="popup">
+      <header class="header">
+        <span class="wordmark">FINIS</span>
+        <span class="sync" id="sync" role="status">
+          <span class="dot" id="sync-dot"></span>
+          <span id="sync-label">Sync off</span>
+        </span>
+      </header>
+
+      <section class="focus" aria-labelledby="focus-label">
+        <h1 class="section-label" id="focus-label">Focus</h1>
+        <p class="status" id="status" aria-live="polite">Not focusing</p>
+        <p class="caption" id="status-detail"></p>
+
+        <div class="start" id="start-controls">
+          <div class="segmented" role="radiogroup" aria-label="Focus length" id="durations"></div>
+          <button class="button button-primary" id="start" type="button">Start focus</button>
+        </div>
+        <button class="button button-secondary" id="stop" type="button" hidden>Stop</button>
+      </section>
+
+      <hr class="hairline" />
+
+      <section class="filter" aria-labelledby="filter-label">
+        <div class="row">
+          <h2 class="section-label" id="filter-label">Deep Focus</h2>
+          <span class="caption" id="count"></span>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Filter mode" id="modes">
+          <button type="button" role="radio" data-mode="blocklist">Blocklist</button>
+          <button type="button" role="radio" data-mode="allowlist">Allowlist</button>
+        </div>
+        <div class="site" id="site">
+          <span class="site-host" id="site-host"></span>
+          <button class="button button-secondary site-action" id="site-action" type="button"></button>
+        </div>
+        <p class="caption hint" id="site-hint"></p>
+      </section>
+
+      <footer class="footer">
+        <button class="button button-ghost" id="open-options" type="button">Edit lists &amp; sync</button>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -28,7 +28,7 @@
 
 - Flat, minimal mono, web-style: pure black base, white/gray text hierarchy, 1px white hairlines (~10%), one accent (`#7DD3FC`, used sparingly) plus a warm gold for asteroids (the currency), small radii, no materials, vibrancy, or heavy shadows.
 - All tokens (palette, radii, spacing, layout, typography) live in `Design/Theme.swift`, along with `Hairline` and `.hairlineBorder()`. Use them instead of literal colors, fonts, or system semantic styles.
-- Controls are custom SwiftUI (they also render in `ImageRenderer`): `.buttonStyle(.primary | .secondary | .ghost)` (`Design/FlatButtonStyle.swift`), `.toggleStyle(.flat)`, and `FlatSlider`. Don't use `.borderedProminent`, `.bordered`, `Form`, or other AppKit-backed controls.
+- Controls are custom SwiftUI (they also render in `ImageRenderer`): `.buttonStyle(.primary | .secondary | .ghost)` (`Design/FlatButtonStyle.swift`), `.toggleStyle(.flat)`, `FlatSlider`, and `FlatSegmentedControl`. Don't use `.borderedProminent`, `.bordered`, `Form`, or other AppKit-backed controls.
 - `Design/StarfieldBackground.swift` draws ~260 seeded stars (stable across launches and resizes) in a static `Canvas`; only the ~12% twinkling subset redraws, inside a 30 fps `TimelineView` that pauses when Reduce Motion is on or the "Twinkling stars" setting (`AppSettings.twinklingStars`) is off.
 
 ## Currency, ownership, and chests
@@ -71,9 +71,28 @@
 - **Shop**: opening a chest sets `ShopViewModel.reveal`; `RootView` shows `RevealOverlay` above the whole window. The chest pulses (common 2 … legendary 5) in the tier color, the last pulse and flash in the won rarity color. Click or Escape skips; Reduce Motion crossfades straight to the reveal.
 - **Collection**: one card per planet showing its best owned variant; a sheet (`PlanetDetailSheet`) lists all six variants.
 - **Galaxy**: one small planet per completed session in the selected month, with month totals. Tiles render a paused `PlanetVisualizer` and only animate on hover.
+- **Calendar**: currently a placeholder ("Your calendar will appear here"). Plan: show the user's real calendar via EventKit; future features build on it.
 - **Debug menu** (DEBUG builds only, `Features/Debug/DebugTools.swift`): Seed Sample Month, Add 10,000 Asteroids, Use Up Focus Planet (sets uses to 1), Reset Progress. Launching with `-FinisSeedSampleMonth YES` seeds too. Seeding keeps the asteroid balance.
+
+## Deep Focus (app blocking)
+
+- Screen Time / FamilyControls aren't available to third-party macOS apps, so Deep Focus hides blocked apps and covers the screen with a Finis shield while a session runs.
+- Core (`FinisCore/DeepFocus`): `DeepFocusSettings` (stored as `AppSettings.deepFocus`: `isEnabled`, `mode` `.blocklist`/`.allowlist`, separate `blocklist` and `allowlist` that both persist, `turnOnDoNotDisturb`), `DeepFocusDefaults` (default lists and the always-allowed system apps), and the pure `DeepFocusPolicy.isBlocked(bundleID:)`. Always-allowed apps (Finder, System Settings, Activity Monitor, loginwindow, Dock, Spotlight, input methods, …, plus the injected host bundle id) are never blocked; nil bundle ids are never blocked; ids compare case-insensitively.
+- App (`Platform/DeepFocus`): `AppGuard` observes `FocusViewModel.runningSession` and the settings (`Observations`), and while a session runs with Deep Focus on watches `NSWorkspace.didActivateApplicationNotification` (and checks the frontmost app at start). A blocked app: show `ShieldPresenter` (borderless non-activating `NSPanel` per screen at `.statusBar` level, `[.canJoinAllSpaces, .fullScreenAuxiliary]`, hosting `Features/DeepFocus/ShieldView`), take activation with `NSRunningApplication.current.activate(from: blockedApp)`, then `hide()` it. Activating any allowed app other than Finis (after a 1s settle window, since hiding makes the system activate another app) dismisses the shield, so ⌘-Tab to Finder/System Settings/Activity Monitor always works. The shield closes and Finis comes forward when the session ends. "Give up session" uses the shared `giveUpConfirmation` modifier and `FocusViewModel.giveUp()`.
+- `FocusViewModel` holds a `ProcessInfo` activity while a session runs; without it App Nap delayed the ticker (and session end / shield release) by seconds while Finis was in the background.
+- Sandbox findings (verified at runtime, ad-hoc signed, App Sandbox on): activation notifications arrive; `NSRunningApplication.hide()` hides other apps even though it returns `false`; plain `NSApp.activate()` is only a request and often leaves the previous app frontmost, while `activate(from:)` with the blocked app works reliably. Logs go to `Logger` subsystem `com.rorozee1.finis`, category `DeepFocus` (`log stream --info --predicate 'subsystem == "com.rorozee1.finis"'`).
+- Do Not Disturb has no public API: with `turnOnDoNotDisturb`, `FocusShortcuts` runs the user's shortcuts **"Finis Focus On"** at session start and **"Finis Focus Off"** at end or give-up, via `/usr/bin/shortcuts run` (works from the sandbox, headless, no focus stealing, and a missing shortcut comes back as an error instead of a Shortcuts alert). It falls back to `shortcuts://run-shortcut` with `activates = false` only if the tool can't launch; that URL opens the Shortcuts app and, for a missing shortcut, its error alert. Settings explains the setup and has Open Shortcuts / Test.
+- UI: Settings → Deep Focus (toggle, `FlatSegmentedControl` mode, active list with icons and "Not installed", Add app… (`NSOpenPanel`), Running app… (pop-up menu), Restore defaults) and Do Not Disturb sections; Settings scrolls (`SettingsContent` is the unscrolled body). The Focus page shows `DeepFocusChip` under Start (toggle + summary) and "Deep Focus on" while running.
 
 ## Xcode project notes
 
 - `Finis.xcodeproj/project.pbxproj` was hand-written. Keep the `PBXFileReference` for `Finis.app` (the target's `productReference`); without it Xcode builds but cannot launch the app. The shared scheme's `BuildableName` must be `Finis.app`.
 - Sources are picked up automatically via `PBXFileSystemSynchronizedRootGroup`; no project edits are needed to add files under `Finis/`.
+
+## Browser extension & sync
+
+- `extension/` is the Finis Focus Chromium extension (Manifest V3, plain ES modules, no dependencies or build step). Pure logic lives in `extension/src/` (`rules.js` builds the `declarativeNetRequest` rules, `domains.js` normalizes input, `state.js` holds `chrome.storage.local` state, `sync.js` is the sync client); `background.js` is the service worker; `popup.*`, `options.*` and `blocked.*` are the pages.
+- Test: `node --test extension/test/`. Tests stub `fetch` and storage; keep `src/` modules other than `background.js` free of direct `chrome.*` calls so they stay testable.
+- Load unpacked: chrome://extensions → Developer mode → Load unpacked → `extension/`.
+- During a session, list edits may only make filtering stricter, and the blocked page has no unblock button.
+- The sync server is specified in `sync/openapi.yaml` (flow in `sync/README.md`) but not implemented; it will be written in Go. The app and extension should both follow that contract.

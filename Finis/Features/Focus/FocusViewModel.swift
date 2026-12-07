@@ -14,12 +14,19 @@ final class FocusViewModel {
     private let settingsStore: SettingsStore
     private let durationPolicy: SessionDurationPolicy
     private var tickerTask: Task<Void, Never>?
+    /// Keeps App Nap from stretching the ticker while Finis is in the background, so the
+    /// session ends (and Deep Focus releases) on time.
+    private var tickerActivity: NSObjectProtocol?
 
     var selectedDuration: TimeInterval {
         if case .idle = phase {
             return settingsStore.settings.defaultSessionDuration
         }
         return selectedDurationState
+    }
+
+    var runningSession: FocusSession? {
+        if case let .running(session) = phase { session } else { nil }
     }
 
     var remaining: TimeInterval {
@@ -127,6 +134,7 @@ final class FocusViewModel {
 
     private func startTicker() {
         stopTicker()
+        tickerActivity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Focus session")
         tickerTask = Task { [weak self] in
             while !Task.isCancelled {
                 do {
@@ -143,6 +151,10 @@ final class FocusViewModel {
     private func stopTicker() {
         tickerTask?.cancel()
         tickerTask = nil
+        if let tickerActivity {
+            ProcessInfo.processInfo.endActivity(tickerActivity)
+            self.tickerActivity = nil
+        }
     }
 
     private func refresh() {

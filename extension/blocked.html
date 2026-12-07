@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Blocked · Finis Focus</title>
+    <link rel="icon" href="icons/icon-32.png" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="blocked.css" />
+    <script type="module" src="blocked.js"></script>
+  </head>
+  <body>
+    <div class="starfield" aria-hidden="true"></div>
+    <main class="shield">
+      <div class="planet" aria-hidden="true"></div>
+      <p class="section-label" id="eyebrow">Deep Focus</p>
+      <h1 class="headline" id="headline">This site is blocked during your focus session</h1>
+      <div class="countdown" id="countdown-block">
+        <p class="time" id="remaining" role="timer" aria-live="off">--:--</p>
+        <p class="caption" id="remaining-label">left in this session</p>
+      </div>
+      <div class="actions">
+        <button class="button button-secondary" id="back" type="button">Back</button>
+        <a class="button button-primary" id="continue" hidden></a>
+      </div>
+    </main>
+  </body>
+</html>

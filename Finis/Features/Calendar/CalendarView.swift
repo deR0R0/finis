@@ -12,7 +12,7 @@ struct CalendarView: View {
             Text("Calendar")
                 .font(Theme.Typography.title)
                 .tracking(Theme.Typography.headingTracking)
-            Text("Your focus history will live here. Coming soon.")
+            Text("Your calendar will appear here.")
                 .font(Theme.Typography.body)
                 .foregroundStyle(Theme.Palette.secondaryText)
         }

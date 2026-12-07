@@ -23,16 +23,7 @@ struct FocusView: View {
         .padding(.top, Theme.Layout.titleBarInset - Theme.Spacing.xLarge)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.smooth(duration: 0.5), value: viewModel.phase)
-        .confirmationDialog(
-            "Give up this focus session?",
-            isPresented: $confirmsAbandon,
-            titleVisibility: .visible
-        ) {
-            Button("Give Up", role: .destructive, action: viewModel.giveUp)
-            Button("Keep Focusing", role: .cancel) {}
-        } message: {
-            Text("Leaving now means this session earns no asteroids.")
-        }
+        .giveUpConfirmation(isPresented: $confirmsAbandon, giveUp: viewModel.giveUp)
         .alert("Something went wrong", isPresented: errorAlertIsPresented) {
             Button("OK", action: dismissErrors)
         } message: {
@@ -164,21 +155,27 @@ struct FocusView: View {
         ZStack {
             switch viewModel.phase {
             case .idle:
-                Button(action: viewModel.start) {
-                    Label("Start Focus", systemImage: "play.fill")
-                        .frame(maxWidth: .infinity)
+                VStack(spacing: Theme.Spacing.medium) {
+                    Button(action: viewModel.start) {
+                        Label("Start Focus", systemImage: "play.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.primary)
+                    .keyboardShortcut(.return, modifiers: [])
+                    DeepFocusChip(isRunning: false)
                 }
-                .buttonStyle(.primary)
-                .keyboardShortcut(.return, modifiers: [])
                 .transition(.blurReplace)
             case .running:
-                Button {
-                    confirmsAbandon = true
-                } label: {
-                    Label("Give Up", systemImage: "xmark")
-                        .frame(maxWidth: .infinity)
+                VStack(spacing: Theme.Spacing.medium) {
+                    Button {
+                        confirmsAbandon = true
+                    } label: {
+                        Label("Give Up", systemImage: "xmark")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.secondary)
+                    DeepFocusChip(isRunning: true)
                 }
-                .buttonStyle(.secondary)
                 .transition(.blurReplace)
             case let .completed(outcome):
                 resultCard(

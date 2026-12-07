@@ -8,6 +8,7 @@ final class AppDependencies {
     let focusViewModel: FocusViewModel
     let shopViewModel: ShopViewModel
     let settingsStore: SettingsStore
+    let appGuard: AppGuard
     #if DEBUG
     let debugTools: DebugTools
     #endif
@@ -57,6 +58,7 @@ final class AppDependencies {
             durationPolicy: durationPolicy
         )
         navigation = AppNavigation(focusViewModel: focusViewModel)
+        appGuard = AppGuard(focusViewModel: focusViewModel, settingsStore: settingsStore)
         shopViewModel = ShopViewModel(engine: ChestEngine(playerStore: playerStore, dateProvider: dateProvider))
         #if DEBUG
         debugTools = DebugTools(playerStore: playerStore, historyStore: historyStore, rewardPolicy: rewardPolicy)

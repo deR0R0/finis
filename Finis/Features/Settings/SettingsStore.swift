@@ -36,6 +36,11 @@ final class SettingsStore {
         save()
     }
 
+    func updateDeepFocus(_ change: (inout DeepFocusSettings) -> Void) {
+        change(&settings.deepFocus)
+        save()
+    }
+
     func dismissError() {
         errorMessage = nil
     }

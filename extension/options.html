@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Finis Focus · Settings</title>
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="options.css" />
+    <script type="module" src="options.js"></script>
+  </head>
+  <body>
+    <div class="starfield" aria-hidden="true"></div>
+    <main class="page">
+      <header class="page-header">
+        <span class="wordmark">FINIS</span>
+        <h1 class="page-title">Focus settings</h1>
+        <p class="caption">
+          Deep Focus filters top-level pages while a session runs. Blocklist blocks the listed sites; Allowlist blocks
+          everything except them. Subdomains are included.
+        </p>
+      </header>
+
+      <section class="panel" aria-labelledby="mode-title">
+        <div class="panel-row">
+          <div>
+            <h2 class="panel-title" id="mode-title">Mode</h2>
+            <p class="caption" id="mode-hint">Both lists are kept when you switch.</p>
+          </div>
+          <div class="segmented mode-toggle" role="radiogroup" aria-labelledby="mode-title" id="modes">
+            <button type="button" role="radio" data-mode="blocklist">Blocklist</button>
+            <button type="button" role="radio" data-mode="allowlist">Allowlist</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="lock-note" id="lock-note" role="status" hidden>
+        <span class="dot" data-tone="accent"></span>
+        <span>A focus session is running. Lists can only get stricter until it ends.</span>
+      </p>
+
+      <div class="lists">
+        <section class="panel list" data-list="blockedDomains" aria-labelledby="blocked-title">
+          <div class="list-header">
+            <h2 class="panel-title" id="blocked-title">Blocklist</h2>
+            <span class="badge" data-badge>Active</span>
+            <span class="caption list-count" data-count></span>
+          </div>
+          <form class="add" data-add>
+            <label class="visually-hidden" for="blocked-input">Add a site to the blocklist</label>
+            <input class="input" id="blocked-input" name="domain" placeholder="example.com" autocomplete="off" spellcheck="false" />
+            <button class="button button-secondary" type="submit">Add</button>
+          </form>
+          <p class="field-error" data-error role="alert"></p>
+          <ul class="entries" data-entries aria-label="Blocked sites"></ul>
+          <button class="button button-ghost restore" type="button" data-restore>Restore defaults</button>
+        </section>
+
+        <section class="panel list" data-list="allowedDomains" aria-labelledby="allowed-title">
+          <div class="list-header">
+            <h2 class="panel-title" id="allowed-title">Allowlist</h2>
+            <span class="badge" data-badge>Active</span>
+            <span class="caption list-count" data-count></span>
+          </div>
+          <form class="add" data-add>
+            <label class="visually-hidden" for="allowed-input">Add a site to the allowlist</label>
+            <input class="input" id="allowed-input" name="domain" placeholder="example.com" autocomplete="off" spellcheck="false" />
+            <button class="button button-secondary" type="submit">Add</button>
+          </form>
+          <p class="field-error" data-error role="alert"></p>
+          <ul class="entries" data-entries aria-label="Allowed sites"></ul>
+          <button class="button button-ghost restore" type="button" data-restore>Restore defaults</button>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="sync-title">
+        <div class="panel-row">
+          <h2 class="panel-title" id="sync-title">Sync</h2>
+          <span class="sync" role="status"><span class="dot" id="sync-dot"></span><span id="sync-label"></span></span>
+        </div>
+        <p class="caption">Pair with the Finis app so sessions started there block sites here, and lists stay in sync.</p>
+        <form class="sync-form" id="sync-form">
+          <label class="field">
+            <span class="field-label">Server URL</span>
+            <input class="input" id="server-url" type="url" placeholder="https://sync.example.com" autocomplete="off" spellcheck="false" />
+          </label>
+          <label class="field">
+            <span class="field-label">Pairing code</span>
+            <input class="input code" id="pairing-code" placeholder="ABCD-EFGH" autocomplete="off" spellcheck="false" maxlength="9" />
+          </label>
+          <button class="button button-primary" id="connect" type="submit">Connect</button>
+        </form>
+        <div class="paired" id="paired" hidden>
+          <p class="caption" id="paired-detail"></p>
+          <button class="button button-secondary" id="sync-now" type="button">Sync now</button>
+          <button class="button button-ghost" id="disconnect" type="button">Disconnect</button>
+        </div>
+        <p class="sync-detail" id="sync-detail" role="status"></p>
+      </section>
+    </main>
+  </body>
+</html>
