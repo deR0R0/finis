@@ -4,11 +4,20 @@ public struct FocusSession: Codable, Equatable, Sendable {
     public let id: UUID
     public let startedAt: Date
     public let plannedDuration: TimeInterval
+    /// The collectible the session is focused with; `nil` for sessions saved before
+    /// collectibles existed, which fall back to the starter.
+    public let collectible: CollectibleID?
 
-    public init(id: UUID = UUID(), startedAt: Date, plannedDuration: TimeInterval) {
+    public init(
+        id: UUID = UUID(),
+        startedAt: Date,
+        plannedDuration: TimeInterval,
+        collectible: CollectibleID? = nil
+    ) {
         self.id = id
         self.startedAt = startedAt
         self.plannedDuration = plannedDuration
+        self.collectible = collectible
     }
 
     public var endsAt: Date {

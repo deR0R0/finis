@@ -16,23 +16,23 @@ public final class ChestEngine {
         self.generator = generator
     }
 
-    /// Spends the tier's cost and unlocks a planet the player doesn't own yet, in a single
+    /// Spends the tier's cost and unlocks a collectible the player doesn't own, in a single
     /// profile update.
-    public func open(_ tier: ChestTier) throws(ChestError) -> PlanetID {
+    public func open(_ tier: ChestTier) throws(ChestError) -> CollectibleID {
         let profile = playerStore.profile
         if let error = profile.chestError(for: tier) { throw error }
-        guard let planet = tier.draw(from: profile.unownedPlanets, using: &generator) else {
+        guard let collectible = tier.draw(from: profile.unownedCollectibles, using: &generator) else {
             throw .collectionComplete
         }
         let date = dateProvider.now()
         do {
             try playerStore.update { profile in
                 profile.asteroids -= tier.cost
-                profile.unlock(planet.id, at: date)
+                profile.unlock(collectible, at: date)
             }
         } catch {
             throw .saveFailed
         }
-        return planet.id
+        return collectible
     }
 }

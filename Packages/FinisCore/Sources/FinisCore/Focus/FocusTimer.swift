@@ -26,7 +26,8 @@ public struct FocusTimer: Sendable {
 
     public mutating func start(
         duration: TimeInterval,
-        at date: Date
+        at date: Date,
+        collectible: CollectibleID? = nil
     ) throws(FocusTimerError) {
         if case .running = phase {
             throw .alreadyRunning
@@ -34,22 +35,20 @@ public struct FocusTimer: Sendable {
         guard durationPolicy.contains(duration) else {
             throw .invalidDuration
         }
-        phase = .running(FocusSession(startedAt: date, plannedDuration: duration))
+        phase = .running(FocusSession(startedAt: date, plannedDuration: duration, collectible: collectible))
     }
 
+    /// Completes the running session once its time is up, using `complete` to settle the
+    /// outcome. If `complete` throws, the timer keeps running.
     @discardableResult
     public mutating func tick(
         at date: Date,
-        rewardPolicy: some RewardPolicy
-    ) -> SessionOutcome? {
+        complete: (FocusSession) throws -> SessionOutcome
+    ) rethrows -> SessionOutcome? {
         guard case let .running(session) = phase, session.isComplete(at: date) else {
             return nil
         }
-        let outcome = SessionOutcome(
-            session: session,
-            completedAt: date,
-            asteroidsEarned: rewardPolicy.asteroids(forFocusedDuration: session.plannedDuration)
-        )
+        let outcome = try complete(session)
         phase = .completed(outcome)
         return outcome
     }

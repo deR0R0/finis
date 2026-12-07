@@ -54,6 +54,25 @@
 - To add a planet: add the imageset(s) to `Resources/Planets.xcassets` (`<id>-map` 2:1 equirectangular, or `<id>-art`), a credit entry in `Resources/PlanetCredits.json` (shown in Collection → Image credits; CC BY must be credited), a `PlanetID` + `PlanetCatalog` entry (update the catalog count test), and one `PlanetAppearance` registry entry.
 - `ImageRenderer` executes the shaders (useful for offscreen checks), but it doesn't render `ScrollView` content and `NSView.cacheDisplay` doesn't capture shader output. The app is sandboxed, so debug output must go to its container's temp directory.
 
+## Game rules
+
+- **Collectibles** are (planet, variant) pairs: `CollectibleID` in core (25 planets × 6 `PlanetVariant`s = 150). An exact pair is never owned twice; several variants of one planet can be owned at once.
+- **Uses**: each owned collectible has `usesRemaining` (common 20, rare 15, epic 12, legendary 10; `PlanetRarity.startingUses`). Only a completed session with it consumes a use; abandoned sessions cost nothing. At 0 it is revoked and can drop again from chests.
+- **Multiplier** = `PlanetRarity.multiplier` (1.1 / 1.25 / 1.5 / 2.0) × `PlanetVariant.multiplier`; asteroids = ⌊base(t) × multiplier⌋ (`RewardPolicy.asteroids(forFocusedDuration:multiplier:)`).
+- **Starter**: Earth standard (`CollectibleID.starter`) is permanent, unlimited (`usesRemaining == nil`), 1.0×. If the focus collectible is revoked, focus falls back to it.
+- A session records its collectible at start (`FocusSession.collectible`); `PlayerProfile.completeSession` settles uses, revocation and rewards and returns the `SessionOutcome`.
+- **Discovery**: `discoveredPlanets` keeps every planet ever owned, even after revocation. The Collection hides the name of undiscovered epic/legendary planets ("???") and marks discovered-but-unowned ones "Used up".
+- **Chests**: roll a rarity with the tier weights over rarities that still have an unowned collectible, pick a planet of that rarity uniformly among those with unowned variants, then roll a variant by `dropWeight` among its unowned variants. "Collection complete" means all 150 are owned.
+- **Migration**: profiles are schema 2 (`collectibles`, `focus`, `discoveredPlanets`). Legacy `ownedPlanets`/`focusPlanet` decode as standard variants with full uses; ids no longer in the catalog are dropped.
+- **History**: `SessionHistoryStore` (key `finis.history.v1`) holds `SessionRecord`s. `FocusEngine` appends the record before saving the profile; appends are deduplicated by session id, so a retry after a crash never loses or doubles a session. Month queries take an injected `Calendar`.
+
+## Pages
+
+- **Shop**: opening a chest sets `ShopViewModel.reveal`; `RootView` shows `RevealOverlay` above the whole window. The chest pulses (common 2 … legendary 5) in the tier color, the last pulse and flash in the won rarity color. Click or Escape skips; Reduce Motion crossfades straight to the reveal.
+- **Collection**: one card per planet showing its best owned variant; a sheet (`PlanetDetailSheet`) lists all six variants.
+- **Galaxy**: one small planet per completed session in the selected month, with month totals. Tiles render a paused `PlanetVisualizer` and only animate on hover.
+- **Debug menu** (DEBUG builds only, `Features/Debug/DebugTools.swift`): Seed Sample Month, Add 10,000 Asteroids, Use Up Focus Planet (sets uses to 1), Reset Progress. Launching with `-FinisSeedSampleMonth YES` seeds too. Seeding keeps the asteroid balance.
+
 ## Xcode project notes
 
 - `Finis.xcodeproj/project.pbxproj` was hand-written. Keep the `PBXFileReference` for `Finis.app` (the target's `productReference`); without it Xcode builds but cannot launch the app. The shared scheme's `BuildableName` must be `Finis.app`.

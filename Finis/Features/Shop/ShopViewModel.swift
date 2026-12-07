@@ -1,9 +1,18 @@
+import Foundation
 import FinisCore
 import Observation
+
+struct ChestReveal: Equatable, Identifiable {
+    let id = UUID()
+    let collectible: CollectibleID
+    let tier: ChestTier
+}
 
 @MainActor
 @Observable
 final class ShopViewModel {
+    /// The chest being revealed; shown full-window above everything else.
+    private(set) var reveal: ChestReveal?
     private(set) var errorMessage: String?
 
     private let engine: ChestEngine
@@ -12,17 +21,21 @@ final class ShopViewModel {
         self.engine = engine
     }
 
-    func open(_ tier: ChestTier) -> PlanetID? {
+    func open(_ tier: ChestTier) {
+        guard reveal == nil else { return }
         do {
-            return try engine.open(tier)
+            reveal = ChestReveal(collectible: try engine.open(tier), tier: tier)
         } catch {
             errorMessage = switch error {
             case .insufficientAsteroids: "You need \(tier.cost) asteroids to open the \(tier.name)."
-            case .collectionComplete: "You already own every world."
+            case .collectionComplete: "You already own every planet variant."
             case .saveFailed: "Your collection couldn’t be saved. Please try again."
             }
-            return nil
         }
+    }
+
+    func dismissReveal() {
+        reveal = nil
     }
 
     func dismissError() {

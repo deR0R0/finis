@@ -40,18 +40,36 @@ public enum ChestTier: Int, CaseIterable, Codable, Sendable, Identifiable {
         return Dictionary(uniqueKeysWithValues: available.map { ($0, 1) })
     }
 
-    /// Rolls a rarity among `candidates` with this tier's weights, then picks uniformly
-    /// among the candidates of that rarity. Returns `nil` only when `candidates` is empty.
-    public func draw(from candidates: [Planet], using generator: inout some RandomNumberGenerator) -> Planet? {
-        let weights = weights(available: Set(candidates.map(\.rarity)))
-        let total = weights.values.reduce(0, +)
-        guard total > 0 else { return nil }
+    /// Draws one of `candidates`: rolls a rarity with this tier's weights, picks a planet of
+    /// that rarity uniformly, then rolls one of its candidate variants by drop weight.
+    /// Returns `nil` only when `candidates` is empty.
+    public func draw(
+        from candidates: [CollectibleID],
+        using generator: inout some RandomNumberGenerator
+    ) -> CollectibleID? {
+        let byRarity = Dictionary(grouping: candidates) { $0.rarity }
+        let rarityWeights = weights(available: Set(byRarity.keys.compactMap { $0 }))
+        let rarities = PlanetRarity.allCases.compactMap { rarity in rarityWeights[rarity].map { (rarity, $0) } }
+        guard let rarity = Self.pick(rarities, using: &generator),
+              let pool = byRarity[rarity] else { return nil }
+        var planets: [PlanetID] = []
+        for id in pool where !planets.contains(id.planet) {
+            planets.append(id.planet)
+        }
+        guard let planet = planets.randomElement(using: &generator) else { return nil }
+        let variants = pool.filter { $0.planet == planet }.map { ($0, $0.variant.dropWeight) }
+        return Self.pick(variants, using: &generator)
+    }
+
+    private static func pick<Value>(
+        _ weighted: [(Value, Int)],
+        using generator: inout some RandomNumberGenerator
+    ) -> Value? {
+        let total = weighted.reduce(0) { $0 + max(0, $1.1) }
+        guard total > 0 else { return weighted.first?.0 }
         var roll = Int.random(in: 0..<total, using: &generator)
-        for rarity in PlanetRarity.allCases {
-            guard let weight = weights[rarity] else { continue }
-            if roll < weight {
-                return candidates.filter { $0.rarity == rarity }.randomElement(using: &generator)
-            }
+        for (value, weight) in weighted where weight > 0 {
+            if roll < weight { return value }
             roll -= weight
         }
         return nil
@@ -65,12 +83,13 @@ public enum ChestError: Error, Equatable, Sendable {
 }
 
 public extension PlayerProfile {
-    var unownedPlanets: [Planet] {
-        PlanetCatalog.all.filter { !owns($0.id) }
+    var unownedCollectibles: [CollectibleID] {
+        CollectibleID.all.filter { !owns($0) }
     }
 
+    /// Every planet + variant is owned.
     var isCollectionComplete: Bool {
-        unownedPlanets.isEmpty
+        unownedCollectibles.isEmpty
     }
 
     /// Why `tier` can't be opened right now, or `nil` if it can.

@@ -17,3 +17,11 @@ public struct QuadraticRewardPolicy: RewardPolicy {
         return Int((asteroidsPerHourSquared * hours * hours).rounded(.down))
     }
 }
+
+public extension RewardPolicy {
+    /// The base reward scaled by a collectible multiplier, rounded down.
+    func asteroids(forFocusedDuration duration: TimeInterval, multiplier: Double) -> Int {
+        let base = Double(asteroids(forFocusedDuration: duration))
+        return Int((base * max(0, multiplier) + 1e-9).rounded(.down))
+    }
+}

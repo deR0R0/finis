@@ -50,6 +50,16 @@ struct FocusView: View {
         return false
     }
 
+    /// The focus collectible while idle; the session's own collectible afterwards, so a
+    /// collectible used up by this session stays on screen until the result is dismissed.
+    private var collectible: CollectibleID {
+        switch viewModel.phase {
+        case .idle: playerModel.profile.focus
+        case let .running(session), let .abandoned(session): session.collectible ?? .starter
+        case let .completed(outcome): outcome.collectible
+        }
+    }
+
     private var dialTint: Color {
         switch viewModel.phase {
         case .idle, .running, .completed: Theme.Palette.accent
@@ -64,9 +74,9 @@ struct FocusView: View {
             isInteractive: isIdle,
             onScrub: viewModel.setDurationFraction
         ) {
-            PlanetVisualizer(planetID: playerModel.profile.focusPlanet)
+            PlanetVisualizer(planetID: collectible.planet, variant: collectible.variant)
                 .scaleEffect(isIdle ? 0.94 : 1)
-                .accessibilityLabel(PlanetCatalog.planet(playerModel.profile.focusPlanet)?.name ?? "Focus planet")
+                .accessibilityLabel(collectible.displayName)
         }
         .animation(.smooth(duration: 0.7), value: viewModel.phase)
         .animation(isRunning ? .linear(duration: 0.25) : .interactiveSpring(duration: 0.25), value: viewModel.dialFill)
@@ -93,6 +103,17 @@ struct FocusView: View {
 
     private var readout: some View {
         VStack(spacing: Theme.Spacing.small) {
+            HStack(spacing: 5) {
+                if collectible.variant != .standard {
+                    Image(systemName: collectible.variant.symbolName)
+                        .foregroundStyle(collectible.variant.accentColor)
+                }
+                Text(collectible.displayName.uppercased())
+            }
+            .font(Theme.Typography.sectionLabel)
+            .tracking(Theme.Typography.labelTracking)
+            .foregroundStyle(Theme.Palette.secondaryText)
+            .contentTransition(.opacity)
             Text(DurationFormat.clock(viewModel.remaining))
                 .font(Theme.Typography.countdown)
                 .tracking(-1)
@@ -106,13 +127,20 @@ struct FocusView: View {
                 .foregroundStyle(Theme.Palette.secondaryText)
                 .contentTransition(.numericText())
                 .animation(.snappy, value: viewModel.projectedAsteroids)
+            if isIdle, playerModel.profile.focusCollectible.isLastUse {
+                Label("Last use: \(collectible.displayName) will leave your collection after this session", systemImage: "exclamationmark.triangle.fill")
+                    .font(Theme.Typography.caption.weight(.medium))
+                    .foregroundStyle(Theme.Palette.asteroid)
+                    .multilineTextAlignment(.center)
+                    .transition(.opacity)
+            }
         }
     }
 
     private var statusText: Text {
         switch viewModel.phase {
         case .idle:
-            Text("Earns \(viewModel.projectedAsteroids) asteroids · drag the ring to adjust")
+            idleHint
         case .running:
             Text("Stay present. Your planet is growing.")
         case .completed:
@@ -120,6 +148,15 @@ struct FocusView: View {
         case .abandoned:
             Text("Every fresh start counts.")
         }
+    }
+
+    private var idleHint: Text {
+        let focus = playerModel.profile.focusCollectible
+        let earns = "Earns \(viewModel.projectedAsteroids) asteroids"
+        guard focus.usesRemaining != nil else {
+            return Text("\(earns) · drag the ring to adjust")
+        }
+        return Text("\(earns) · \(focus.id.multiplierText) · \(focus.usesText)")
     }
 
     @ViewBuilder
@@ -144,11 +181,16 @@ struct FocusView: View {
                 .buttonStyle(.secondary)
                 .transition(.blurReplace)
             case let .completed(outcome):
-                resultCard(title: "+\(outcome.asteroidsEarned) asteroids") {
+                resultCard(
+                    title: outcome.multiplier == 1
+                        ? "+\(outcome.asteroidsEarned) asteroids"
+                        : "+\(outcome.asteroidsEarned) asteroids (\(MultiplierFormat.text(outcome.multiplier)))",
+                    note: outcome.collectibleRevoked ? "\(outcome.collectible.displayName) has been used up" : nil
+                ) {
                     AsteroidIcon(size: 16)
                 }
             case .abandoned:
-                resultCard(title: "No asteroids this time") {
+                resultCard(title: "No asteroids this time", note: nil) {
                     Image(systemName: "moon.zzz")
                         .foregroundStyle(Theme.Palette.tertiaryText)
                 }
@@ -156,14 +198,24 @@ struct FocusView: View {
         }
     }
 
-    private func resultCard(title: String, @ViewBuilder icon: () -> some View) -> some View {
+    private func resultCard(title: String, note: String?, @ViewBuilder icon: () -> some View) -> some View {
         VStack(spacing: Theme.Spacing.medium) {
-            HStack(spacing: Theme.Spacing.small) {
-                icon()
-                Text(title)
-                    .tracking(Theme.Typography.headingTracking)
+            VStack(spacing: Theme.Spacing.xSmall) {
+                HStack(spacing: Theme.Spacing.small) {
+                    icon()
+                    Text(title)
+                        .tracking(Theme.Typography.headingTracking)
+                }
+                .font(Theme.Typography.title)
+                if let note {
+                    Text(note)
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                }
             }
-            .font(Theme.Typography.title)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.vertical, Theme.Spacing.small)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(Theme.Palette.fill, in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
             .hairlineBorder(cornerRadius: Theme.Radius.large)

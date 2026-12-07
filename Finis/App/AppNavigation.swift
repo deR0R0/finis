@@ -3,6 +3,7 @@ import Observation
 enum AppSection: String, CaseIterable, Identifiable, Hashable {
     case focus
     case collection
+    case galaxy
     case shop
     case calendar
     case settings
@@ -13,6 +14,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .focus: "Focus"
         case .collection: "Collection"
+        case .galaxy: "Galaxy"
         case .shop: "Shop"
         case .calendar: "Calendar"
         case .settings: "Settings"
@@ -23,6 +25,7 @@ enum AppSection: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .focus: "timer"
         case .collection: "circle.hexagongrid"
+        case .galaxy: "sparkles"
         case .shop: "shippingbox"
         case .calendar: "calendar"
         case .settings: "gearshape"

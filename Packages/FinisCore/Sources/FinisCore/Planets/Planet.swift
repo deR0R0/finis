@@ -89,7 +89,7 @@ public struct Planet: Identifiable, Hashable, Sendable {
 }
 
 /// Every collectible planet, in display order (outward from the Sun, then exoplanets by distance).
-/// Game rule: a player can own each planet at most once; duplicates are never awarded.
+/// Each planet comes in every `PlanetVariant`; see `CollectibleID` for ownership rules.
 public enum PlanetCatalog {
     public static let all: [Planet] = [
         Planet(id: .mercury, name: "Mercury", kind: .planet, rarity: .common, summary: "Smallest planet, closest to the Sun"),

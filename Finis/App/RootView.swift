@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppNavigation.self) private var navigation
     @Environment(SettingsStore.self) private var settingsStore
+    @Environment(ShopViewModel.self) private var shopViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sidebarOverride: Bool?
     @State private var contentOpacity = 1.0
@@ -31,6 +32,16 @@ struct RootView: View {
         .background {
             StarfieldBackground(isTwinkling: settingsStore.settings.twinklingStars)
         }
+        .overlay {
+            if let reveal = shopViewModel.reveal {
+                RevealOverlay(reveal: reveal) {
+                    withAnimation(.easeOut(duration: 0.3)) { shopViewModel.dismissReveal() }
+                }
+                .id(reveal.id)
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.35), value: shopViewModel.reveal?.id)
         .ignoresSafeArea()
         .preferredColorScheme(.dark)
         .onAppear { sidebarOverride = !navigation.isLocked }
@@ -71,6 +82,7 @@ struct RootView: View {
         switch section {
         case .focus: FocusView()
         case .collection: CollectionView()
+        case .galaxy: GalaxyView()
         case .shop: ShopView()
         case .calendar: CalendarView()
         case .settings: SettingsView()

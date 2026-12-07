@@ -19,37 +19,14 @@ extension ChestTier {
     }
 }
 
-/// A flat, tier-colored container drawn with shapes. While `isCharging` it shakes and glows.
+/// A flat, tier-colored container drawn with shapes.
 struct ChestIllustration: View {
     let tier: ChestTier
-    var isCharging = false
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack {
-            Circle()
-                .fill(tier.color.opacity(isCharging ? 0.4 : 0))
-                .frame(width: 96, height: 96)
-                .blur(radius: 26)
-                .scaleEffect(isCharging ? 1.25 : 0.8)
-            drawing
-                .keyframeAnimator(initialValue: 0.0, repeating: isCharging && !reduceMotion) { content, angle in
-                    content.rotationEffect(.degrees(angle), anchor: .bottom)
-                } keyframes: { _ in
-                    KeyframeTrack {
-                        CubicKeyframe(-3, duration: 0.07)
-                        CubicKeyframe(3.5, duration: 0.11)
-                        CubicKeyframe(-2.5, duration: 0.1)
-                        CubicKeyframe(2, duration: 0.09)
-                        CubicKeyframe(0, duration: 0.08)
-                        LinearKeyframe(0, duration: 0.12)
-                    }
-                }
-        }
-        .frame(width: 112, height: 92)
-        .animation(.easeInOut(duration: 0.5), value: isCharging)
-        .accessibilityHidden(true)
+        drawing
+            .frame(width: 112, height: 92)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder

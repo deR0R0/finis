@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PlanetVisualizer: View {
     let planetID: PlanetID
+    var variant: PlanetVariant = .standard
     var isAnimating = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -10,9 +11,10 @@ struct PlanetVisualizer: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !isAnimating)) { context in
             let time = context.date.timeIntervalSinceReferenceDate
+            let effect = VariantEffect(variant: variant, time: reduceMotion ? 2 : time.truncatingRemainder(dividingBy: 3600))
             switch PlanetAppearance.of(planetID) {
-            case let .globe(globe): GlobeView(globe: globe, time: time)
-            case let .artwork(artwork): ArtworkView(artwork: artwork, time: time)
+            case let .globe(globe): GlobeView(globe: globe, time: time, effect: effect)
+            case let .artwork(artwork): ArtworkView(artwork: artwork, time: time, effect: effect)
             case nil: NeutralSphere()
             }
         }
@@ -25,9 +27,27 @@ private enum Lighting {
     static let haloScale = 1.06
 }
 
+/// Variant effects run on a wrapped clock whose phases all divide an hour, so animations stay seamless.
+private struct VariantEffect {
+    let variant: PlanetVariant
+    let time: Double
+
+    var index: Float {
+        switch variant {
+        case .standard: 0
+        case .aurora: 1
+        case .frost: 2
+        case .eclipse: 3
+        case .infrared: 4
+        case .golden: 5
+        }
+    }
+}
+
 private struct GlobeView: View {
     let globe: PlanetAppearance.Globe
     let time: TimeInterval
+    let effect: VariantEffect
 
     @Environment(\.displayScale) private var displayScale
 
@@ -75,7 +95,9 @@ private struct GlobeView: View {
             .float(globe.tint?.amount ?? 0),
             .float(globe.tint?.haze ?? 0),
             .color(globe.noDataFill ?? .clear),
-            .float(globe.exposure)
+            .float(globe.exposure),
+            .float(effect.index),
+            .float(effect.time)
         )
     }
 
@@ -90,7 +112,9 @@ private struct GlobeView: View {
                 .image(strip),
                 .float2(rings.inner, rings.outer),
                 .float2(globe.tilt.radians, globe.inclination.radians),
-                .float(front ? 1 : 0)
+                .float(front ? 1 : 0),
+                .float(effect.index),
+                .float(effect.time)
             ))
         }
     }
@@ -99,8 +123,30 @@ private struct GlobeView: View {
 private struct ArtworkView: View {
     let artwork: PlanetAppearance.Artwork
     let time: TimeInterval
+    let effect: VariantEffect
+
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
+        if effect.variant == .standard {
+            canvas
+        } else {
+            let scale = displayScale, index = effect.index, time = effect.time
+            let light = Lighting.direction, haloScale = Lighting.haloScale
+            canvas.visualEffect { content, proxy in
+                content.colorEffect(ShaderLibrary.planetVariant(
+                    .float2(proxy.size),
+                    .float(min(proxy.size.width, proxy.size.height) / 2 / haloScale),
+                    .float(scale),
+                    .float3(light.x, light.y, light.z),
+                    .float(index),
+                    .float(time)
+                ))
+            }
+        }
+    }
+
+    private var canvas: some View {
         Canvas { context, size in
             let radius = min(size.width, size.height) / 2 / Lighting.haloScale
             let center = CGPoint(x: size.width / 2, y: size.height / 2)

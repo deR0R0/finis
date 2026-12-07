@@ -1,65 +1,21 @@
 import FinisCore
 import SwiftUI
 
-struct ChestReveal: Equatable {
-    let planet: PlanetID
-    let tier: ChestTier
-}
-
 struct ShopView: View {
     @Environment(ShopViewModel.self) private var viewModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var chargingTier: ChestTier?
-    @State private var reveal: ChestReveal?
-    @State private var flash: (color: Color, opacity: Double) = (.white, 0)
 
     var body: some View {
         ScrollView {
-            ShopContent(chargingTier: chargingTier, isBusy: chargingTier != nil || reveal != nil, open: open)
+            ShopContent(isBusy: viewModel.reveal != nil, open: viewModel.open)
                 .padding(.horizontal, Theme.Spacing.xLarge)
                 .padding(.top, Theme.Layout.titleBarInset + Theme.Spacing.small)
                 .padding(.bottom, Theme.Spacing.large)
         }
         .scrollIndicators(.never)
-        .overlay {
-            if let reveal {
-                RevealOverlay(reveal: reveal, animatesIn: !reduceMotion) {
-                    withAnimation(.easeOut(duration: 0.3)) { self.reveal = nil }
-                }
-                .transition(.opacity)
-            }
-        }
-        .overlay {
-            flash.color
-                .opacity(flash.opacity)
-                .allowsHitTesting(false)
-        }
         .alert("Couldn’t open the chest", isPresented: errorAlertIsPresented) {
             Button("OK", action: viewModel.dismissError)
         } message: {
             Text(viewModel.errorMessage ?? "Please try again.")
-        }
-    }
-
-    /// Opening: the chest shakes and glows, a flash in its color, then the planet reveal.
-    private func open(_ tier: ChestTier) {
-        guard let planet = viewModel.open(tier) else { return }
-        let won = ChestReveal(planet: planet, tier: tier)
-        guard !reduceMotion else {
-            withAnimation(.easeInOut(duration: 0.4)) { reveal = won }
-            return
-        }
-        chargingTier = tier
-        Task {
-            try? await Task.sleep(for: .milliseconds(1_150))
-            flash.color = tier.color.mix(with: .white, by: 0.55)
-            withAnimation(.easeIn(duration: 0.16)) {
-                flash.opacity = 0.85
-            } completion: {
-                chargingTier = nil
-                reveal = won
-                withAnimation(.easeOut(duration: 0.7)) { flash.opacity = 0 }
-            }
         }
     }
 
@@ -72,7 +28,6 @@ struct ShopView: View {
 }
 
 struct ShopContent: View {
-    let chargingTier: ChestTier?
     let isBusy: Bool
     let open: (ChestTier) -> Void
 
@@ -84,7 +39,7 @@ struct ShopContent: View {
                 Text("Shop")
                     .font(Theme.Typography.pageTitle)
                     .tracking(Theme.Typography.headingTracking)
-                Text("Spend asteroids on a chest to discover a world you don’t own yet.")
+                Text("Spend asteroids on a chest to discover a planet or variant you don’t own yet.")
                     .font(Theme.Typography.body)
                     .foregroundStyle(Theme.Palette.secondaryText)
             }
@@ -96,7 +51,7 @@ struct ShopContent: View {
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: Theme.Spacing.medium) { cards }
             }
-            Text("Chests never contain a world you already own. When a rarity is fully collected, its odds go to the rarities you still need.")
+            Text("Chests never contain a variant you already own. When a rarity is fully collected, its odds go to the rarities you still need. Rarer worlds and variants earn more asteroids per session.")
                 .font(Theme.Typography.caption)
                 .foregroundStyle(Theme.Palette.tertiaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -109,7 +64,6 @@ struct ShopContent: View {
                 tier: tier,
                 blocker: playerModel.profile.chestError(for: tier),
                 shortfall: tier.cost - playerModel.profile.asteroids,
-                isCharging: chargingTier == tier,
                 isBusy: isBusy
             ) {
                 open(tier)
@@ -122,13 +76,12 @@ private struct ChestCard: View {
     let tier: ChestTier
     let blocker: ChestError?
     let shortfall: Int
-    let isCharging: Bool
     let isBusy: Bool
     let open: () -> Void
 
     var body: some View {
         VStack(spacing: Theme.Spacing.medium) {
-            ChestIllustration(tier: tier, isCharging: isCharging)
+            ChestIllustration(tier: tier)
                 .padding(.vertical, Theme.Spacing.small)
             VStack(spacing: 2) {
                 Text(tier.name)
@@ -158,11 +111,7 @@ private struct ChestCard: View {
         .padding(Theme.Spacing.large)
         .frame(minWidth: 190, maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.Palette.fill, in: RoundedRectangle(cornerRadius: Theme.Radius.large, style: .continuous))
-        .hairlineBorder(
-            isCharging ? tier.color.opacity(0.6) : Theme.Palette.hairline,
-            cornerRadius: Theme.Radius.large
-        )
-        .animation(.easeInOut(duration: 0.3), value: isCharging)
+        .hairlineBorder(cornerRadius: Theme.Radius.large)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(tier.name), \(tier.cost) asteroids")
     }
@@ -229,7 +178,7 @@ private struct CollectionCompleteBanner: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Collection complete")
                     .font(Theme.Typography.bodyMedium)
-                Text("You’ve discovered all \(PlanetCatalog.all.count) worlds. Nothing left to find, for now.")
+                Text("You own all \(CollectibleID.all.count) planet variants. Nothing left to find, for now.")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(Theme.Palette.secondaryText)
             }

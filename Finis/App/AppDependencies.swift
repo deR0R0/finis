@@ -4,9 +4,13 @@ import FinisCore
 final class AppDependencies {
     let navigation: AppNavigation
     let playerModel: PlayerModel
+    let historyModel: HistoryModel
     let focusViewModel: FocusViewModel
     let shopViewModel: ShopViewModel
     let settingsStore: SettingsStore
+    #if DEBUG
+    let debugTools: DebugTools
+    #endif
 
     init() {
         let store = UserDefaultsKeyValueStore()
@@ -14,6 +18,11 @@ final class AppDependencies {
             store: store,
             key: "finis.profile.v1",
             defaultValue: PlayerProfile()
+        ))
+        let historyStore = SessionHistoryStore(repository: CodableRepository(
+            store: store,
+            key: SessionHistoryStore.key,
+            defaultValue: []
         ))
         let settingsRepository = CodableRepository(
             store: store,
@@ -27,9 +36,11 @@ final class AppDependencies {
         durationPolicy = .standard
         #endif
         let dateProvider = SystemDateProvider()
+        let rewardPolicy = QuadraticRewardPolicy()
         let focusEngine = FocusEngine(
             playerStore: playerStore,
-            rewardPolicy: QuadraticRewardPolicy(),
+            historyStore: historyStore,
+            rewardPolicy: rewardPolicy,
             durationPolicy: durationPolicy,
             dateProvider: dateProvider
         )
@@ -39,6 +50,7 @@ final class AppDependencies {
         )
         self.settingsStore = settingsStore
         playerModel = PlayerModel(store: playerStore)
+        historyModel = HistoryModel(store: historyStore)
         focusViewModel = FocusViewModel(
             engine: focusEngine,
             settingsStore: settingsStore,
@@ -46,5 +58,9 @@ final class AppDependencies {
         )
         navigation = AppNavigation(focusViewModel: focusViewModel)
         shopViewModel = ShopViewModel(engine: ChestEngine(playerStore: playerStore, dateProvider: dateProvider))
+        #if DEBUG
+        debugTools = DebugTools(playerStore: playerStore, historyStore: historyStore, rewardPolicy: rewardPolicy)
+        debugTools.handleLaunchArguments()
+        #endif
     }
 }

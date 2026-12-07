@@ -1,7 +1,7 @@
 import Foundation
 
 public enum PlayerStoreError: Error, Equatable, Sendable {
-    case planetNotOwned
+    case notOwned
 }
 
 /// The single owner of the player's profile and its persistence. Every mutation goes
@@ -20,18 +20,20 @@ public final class PlayerStore {
 
     /// Applies `change` to a copy of the profile and commits it only if the change and
     /// the save both succeed.
-    public func update(_ change: (inout PlayerProfile) throws -> Void) throws {
+    @discardableResult
+    public func update<Result>(_ change: (inout PlayerProfile) throws -> Result) throws -> Result {
         var next = profile
-        try change(&next)
-        guard next != profile else { return }
+        let result = try change(&next)
+        guard next != profile else { return result }
         try repository.save(next)
         profile = next
         onChange?(next)
+        return result
     }
 
-    public func setFocusPlanet(_ planet: PlanetID) throws {
+    public func setFocus(_ collectible: CollectibleID) throws {
         try update { profile in
-            guard profile.setFocusPlanet(planet) else { throw PlayerStoreError.planetNotOwned }
+            guard profile.setFocus(collectible) else { throw PlayerStoreError.notOwned }
         }
     }
 }

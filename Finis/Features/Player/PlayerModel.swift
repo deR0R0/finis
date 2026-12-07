@@ -18,13 +18,17 @@ final class PlayerModel {
         }
     }
 
-    var collectedCount: Int {
-        PlanetCatalog.all.count(where: { profile.owns($0.id) })
+    var discoveredPlanetCount: Int {
+        PlanetCatalog.all.count(where: { profile.hasDiscovered($0.id) })
     }
 
-    func setFocusPlanet(_ planet: PlanetID) {
+    var ownedCollectibleCount: Int {
+        profile.collectibles.count
+    }
+
+    func setFocus(_ collectible: CollectibleID) {
         do {
-            try store.setFocusPlanet(planet)
+            try store.setFocus(collectible)
         } catch {
             errorMessage = error.localizedDescription
         }
