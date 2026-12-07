@@ -3,26 +3,29 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppNavigation.self) private var navigation
     @Environment(SettingsStore.self) private var settingsStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var sidebarOverride: Bool?
+    @State private var contentOpacity = 1.0
 
     var body: some View {
         HStack(spacing: 0) {
             SidebarView()
                 .frame(width: Theme.Layout.sidebarWidth)
                 .background(Theme.Palette.sidebar)
-            Hairline(axis: .vertical)
+                .frame(width: showsSidebar ? Theme.Layout.sidebarWidth : 0, alignment: .trailing)
+                .clipped()
+                .opacity(showsSidebar ? 1 : 0)
+                .allowsHitTesting(showsSidebar)
+                .accessibilityHidden(!showsSidebar)
             ZStack {
-                detail(for: navigation.selection)
-                    .id(navigation.selection)
-                    .transition(
-                        .asymmetric(
-                            insertion: .opacity.combined(with: .offset(y: 12)),
-                            removal: .opacity
-                        )
-                    )
+                detail(for: navigation.visibleSection)
+                    .id(navigation.visibleSection)
+                    .transition(pageTransition)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .animation(.smooth(duration: 0.35), value: navigation.selection)
+            .animation(.smooth(duration: 0.35), value: navigation.visibleSection)
         }
+        .opacity(contentOpacity)
         .foregroundStyle(Theme.Palette.primaryText)
         .tint(Theme.Palette.accent)
         .background {
@@ -30,6 +33,37 @@ struct RootView: View {
         }
         .ignoresSafeArea()
         .preferredColorScheme(.dark)
+        .onAppear { sidebarOverride = !navigation.isLocked }
+        .onChange(of: navigation.isLocked) { _, isLocked in
+            setSidebarVisible(!isLocked)
+        }
+    }
+
+    /// Follows the navigation lock; once on screen, changes are applied explicitly so they
+    /// can be animated (or deferred behind a fade with Reduce Motion).
+    private var showsSidebar: Bool {
+        sidebarOverride ?? !navigation.isLocked
+    }
+
+    private var pageTransition: AnyTransition {
+        reduceMotion
+            ? .opacity
+            : .asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity)
+    }
+
+    /// Focus mode: the sidebar fades and collapses so the focus page glides to the window's
+    /// center. With Reduce Motion the content fades through the change instead.
+    private func setSidebarVisible(_ isVisible: Bool) {
+        guard reduceMotion else {
+            withAnimation(.smooth(duration: 0.7)) { sidebarOverride = isVisible }
+            return
+        }
+        withAnimation(.easeOut(duration: 0.2)) {
+            contentOpacity = 0
+        } completion: {
+            sidebarOverride = isVisible
+            withAnimation(.easeIn(duration: 0.25)) { contentOpacity = 1 }
+        }
     }
 
     @ViewBuilder
@@ -37,6 +71,7 @@ struct RootView: View {
         switch section {
         case .focus: FocusView()
         case .collection: CollectionView()
+        case .shop: ShopView()
         case .calendar: CalendarView()
         case .settings: SettingsView()
         }

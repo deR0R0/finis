@@ -405,12 +405,12 @@
     "notes": "Artist's concept — not a photograph. Webb/STScI artwork rather than JPL-Caltech; shows planet transiting its flaring star."
   },
   {
-    "asset": "proxima-b-art",
-    "body": "proxima-b",
-    "title": "Artist's impression of the planet orbiting Proxima Centauri (eso1629a)",
-    "credit": "ESO/M. Kornmesser",
-    "license": "CC BY 4.0",
-    "sourceURL": "https://www.eso.org/public/images/eso1629a/",
-    "notes": "Artist's concept — not a photograph. No NASA/JPL-Caltech Proxima b illustration available; ESO artwork used (attribution required). Surface view, not a globe."
+    "asset": "kepler-22b-art",
+    "body": "kepler-22b",
+    "title": "Closer to Finding an Earth (Artist's Concept), PIA14883",
+    "credit": "NASA/JPL-Caltech/Ames",
+    "license": "Public domain (NASA)",
+    "sourceURL": "https://photojournal.jpl.nasa.gov/catalog/PIA14883",
+    "notes": "Artist's concept — not a photograph"
   }
 ]

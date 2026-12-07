@@ -29,7 +29,7 @@ public extension PlanetID {
     static let triton = PlanetID(rawValue: "triton")
     static let pluto = PlanetID(rawValue: "pluto")
     static let charon = PlanetID(rawValue: "charon")
-    static let proximaB = PlanetID(rawValue: "proxima-b")
+    static let kepler22b = PlanetID(rawValue: "kepler-22b")
     static let trappist1e = PlanetID(rawValue: "trappist-1e")
     static let cancri55e = PlanetID(rawValue: "55-cancri-e")
     static let kepler186f = PlanetID(rawValue: "kepler-186f")
@@ -112,7 +112,7 @@ public enum PlanetCatalog {
         Planet(id: .triton, name: "Triton", kind: .moon, rarity: .rare, summary: "Retrograde moon, likely a captured dwarf planet", parent: "Neptune"),
         Planet(id: .pluto, name: "Pluto", kind: .dwarfPlanet, rarity: .rare, summary: "Dwarf planet with a heart-shaped glacier"),
         Planet(id: .charon, name: "Charon", kind: .moon, rarity: .common, summary: "Pluto's largest moon, half its size", parent: "Pluto"),
-        Planet(id: .proximaB, name: "Proxima b", kind: .exoplanet, rarity: .legendary, summary: "Nearest known exoplanet, 4.2 light-years away"),
+        Planet(id: .kepler22b, name: "Kepler-22b", kind: .exoplanet, rarity: .legendary, summary: "First Kepler planet found in a Sun-like star's habitable zone"),
         Planet(id: .trappist1e, name: "TRAPPIST-1e", kind: .exoplanet, rarity: .legendary, summary: "Rocky world in a red dwarf's habitable zone"),
         Planet(id: .cancri55e, name: "55 Cancri e", kind: .exoplanet, rarity: .legendary, summary: "Scorching super-Earth with a thick atmosphere"),
         Planet(id: .kepler186f, name: "Kepler-186f", kind: .exoplanet, rarity: .legendary, summary: "First Earth-size planet found in a habitable zone"),

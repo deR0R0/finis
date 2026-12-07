@@ -6,7 +6,6 @@ import Observation
 @Observable
 final class FocusViewModel {
     private(set) var phase: FocusTimer.Phase
-    private(set) var profile: PlayerProfile
     private(set) var currentTime: Date
     private var selectedDurationState: TimeInterval
     private(set) var errorMessage: String?
@@ -35,8 +34,14 @@ final class FocusViewModel {
         return session.progress(at: currentTime)
     }
 
-    var projectedCoins: Int {
-        engine.projectedCoins(forDuration: selectedDuration)
+    var projectedAsteroids: Int {
+        engine.projectedAsteroids(forDuration: selectedDuration)
+    }
+
+    /// A session is in progress or awaiting acknowledgement; the app hides navigation.
+    var isImmersive: Bool {
+        if case .idle = phase { return false }
+        return true
     }
 
     /// Position of the selected duration on the dial. Square-root scaling gives the
@@ -66,7 +71,6 @@ final class FocusViewModel {
         self.durationPolicy = durationPolicy
         selectedDurationState = durationPolicy.clamp(settingsStore.settings.defaultSessionDuration)
         phase = engine.phase
-        profile = engine.profile
         currentTime = engine.now
         if case .running = phase {
             startTicker()
@@ -157,7 +161,6 @@ final class FocusViewModel {
 
     private func synchronizeFromEngine() {
         phase = engine.phase
-        profile = engine.profile
         currentTime = engine.now
     }
 }

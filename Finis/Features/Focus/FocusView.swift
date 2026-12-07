@@ -3,6 +3,7 @@ import SwiftUI
 
 struct FocusView: View {
     @Environment(FocusViewModel.self) private var viewModel
+    @Environment(PlayerModel.self) private var playerModel
     @Environment(SettingsStore.self) private var settingsStore
     @State private var confirmsAbandon = false
 
@@ -30,7 +31,7 @@ struct FocusView: View {
             Button("Give Up", role: .destructive, action: viewModel.giveUp)
             Button("Keep Focusing", role: .cancel) {}
         } message: {
-            Text("Leaving now means this session earns no coins.")
+            Text("Leaving now means this session earns no asteroids.")
         }
         .alert("Something went wrong", isPresented: errorAlertIsPresented) {
             Button("OK", action: dismissErrors)
@@ -63,9 +64,9 @@ struct FocusView: View {
             isInteractive: isIdle,
             onScrub: viewModel.setDurationFraction
         ) {
-            PlanetVisualizer(planetID: .earth)
+            PlanetVisualizer(planetID: playerModel.profile.focusPlanet)
                 .scaleEffect(isIdle ? 0.94 : 1)
-                .accessibilityLabel("Earth")
+                .accessibilityLabel(PlanetCatalog.planet(playerModel.profile.focusPlanet)?.name ?? "Focus planet")
         }
         .animation(.smooth(duration: 0.7), value: viewModel.phase)
         .animation(isRunning ? .linear(duration: 0.25) : .interactiveSpring(duration: 0.25), value: viewModel.dialFill)
@@ -104,14 +105,14 @@ struct FocusView: View {
                 .font(Theme.Typography.body)
                 .foregroundStyle(Theme.Palette.secondaryText)
                 .contentTransition(.numericText())
-                .animation(.snappy, value: viewModel.projectedCoins)
+                .animation(.snappy, value: viewModel.projectedAsteroids)
         }
     }
 
     private var statusText: Text {
         switch viewModel.phase {
         case .idle:
-            Text("Earns \(viewModel.projectedCoins) coins · drag the ring to adjust")
+            Text("Earns \(viewModel.projectedAsteroids) asteroids · drag the ring to adjust")
         case .running:
             Text("Stay present. Your planet is growing.")
         case .completed:
@@ -143,26 +144,22 @@ struct FocusView: View {
                 .buttonStyle(.secondary)
                 .transition(.blurReplace)
             case let .completed(outcome):
-                resultCard(
-                    title: "+\(outcome.coinsEarned) coins",
-                    systemImage: "sparkles",
-                    tint: Theme.Palette.coin
-                )
+                resultCard(title: "+\(outcome.asteroidsEarned) asteroids") {
+                    AsteroidIcon(size: 16)
+                }
             case .abandoned:
-                resultCard(
-                    title: "No coins this time",
-                    systemImage: "moon.zzz",
-                    tint: Theme.Palette.tertiaryText
-                )
+                resultCard(title: "No asteroids this time") {
+                    Image(systemName: "moon.zzz")
+                        .foregroundStyle(Theme.Palette.tertiaryText)
+                }
             }
         }
     }
 
-    private func resultCard(title: String, systemImage: String, tint: Color) -> some View {
+    private func resultCard(title: String, @ViewBuilder icon: () -> some View) -> some View {
         VStack(spacing: Theme.Spacing.medium) {
             HStack(spacing: Theme.Spacing.small) {
-                Image(systemName: systemImage)
-                    .foregroundStyle(tint)
+                icon()
                 Text(title)
                     .tracking(Theme.Typography.headingTracking)
             }

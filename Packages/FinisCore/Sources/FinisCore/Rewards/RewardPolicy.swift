@@ -1,18 +1,19 @@
 import Foundation
 
 public protocol RewardPolicy: Sendable {
-    func coins(forFocusedDuration duration: TimeInterval) -> Int
+    func asteroids(forFocusedDuration duration: TimeInterval) -> Int
 }
 
+/// Awards ⌊k·t²⌋ asteroids for a session of t hours, so longer sessions pay off more.
 public struct QuadraticRewardPolicy: RewardPolicy {
-    public let coinsPerHourSquared: Double
+    public let asteroidsPerHourSquared: Double
 
-    public init(coinsPerHourSquared: Double = 100) {
-        self.coinsPerHourSquared = coinsPerHourSquared
+    public init(asteroidsPerHourSquared: Double = 100) {
+        self.asteroidsPerHourSquared = asteroidsPerHourSquared
     }
 
-    public func coins(forFocusedDuration duration: TimeInterval) -> Int {
+    public func asteroids(forFocusedDuration duration: TimeInterval) -> Int {
         let hours = max(0, duration) / 3_600
-        return Int((coinsPerHourSquared * hours * hours).rounded(.down))
+        return Int((asteroidsPerHourSquared * hours * hours).rounded(.down))
     }
 }

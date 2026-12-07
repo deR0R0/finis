@@ -48,8 +48,6 @@ enum PlanetAppearance {
         var center: UnitPoint
         var radius: Double
         var glow: Color
-        /// Adds sphere shading for art that isn't already a lit globe.
-        var shading: Double = 0
     }
 
     static func of(_ id: PlanetID) -> PlanetAppearance? {
@@ -98,9 +96,8 @@ enum PlanetAppearance {
             atmosphere: Glow(color: rgb(0.6, 0.75, 1), strength: 0.18), fill: rgb(0.62, 0.52, 0.43)
         ),
         .charon: globe("charon-map", period: -180, tilt: 30, inclination: 25, tint: Tint(color: rgb(0.63, 0.58, 0.55), amount: 0.5), fill: gray(0.5)),
-        .proximaB: .artwork(Artwork(
-            asset: "proxima-b-art", center: UnitPoint(x: 0.605, y: 0.78), radius: 0.215,
-            glow: rgb(1, 0.55, 0.35), shading: 0.85
+        .kepler22b: .artwork(Artwork(
+            asset: "kepler-22b-art", center: UnitPoint(x: 0.61, y: 0.484), radius: 0.288, glow: rgb(0.5, 0.85, 0.9)
         )),
         .trappist1e: .artwork(Artwork(
             asset: "trappist-1e-art", center: UnitPoint(x: 0.72, y: 0.68), radius: 0.25, glow: rgb(1, 0.45, 0.28)

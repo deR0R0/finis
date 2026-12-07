@@ -128,14 +128,6 @@ private struct ArtworkView: View {
                 planet.clip(to: disk)
                 planet.fill(disk, with: .color(.black))
                 planet.draw(image, in: frame)
-                if artwork.shading > 0 {
-                    planet.fill(disk, with: .radialGradient(
-                        Gradient(colors: [.clear, .black.opacity(artwork.shading)]),
-                        center: CGPoint(x: center.x - radius * 0.45, y: center.y - radius * 0.4),
-                        startRadius: radius * 0.2,
-                        endRadius: radius * 1.9
-                    ))
-                }
                 planet.stroke(disk, with: .color(artwork.glow.opacity(0.35)), lineWidth: radius * 0.03)
             }
         }

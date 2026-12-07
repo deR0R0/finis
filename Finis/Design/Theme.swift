@@ -4,7 +4,7 @@ enum Theme {
     enum Palette {
         static let background = Color.black
         static let accent = Color(red: 125 / 255, green: 211 / 255, blue: 252 / 255)
-        static let coin = Color(red: 251 / 255, green: 191 / 255, blue: 36 / 255)
+        static let asteroid = Color(red: 251 / 255, green: 191 / 255, blue: 36 / 255)
         static let primaryText = Color.white
         static let secondaryText = Color.white.opacity(0.6)
         static let tertiaryText = Color.white.opacity(0.38)

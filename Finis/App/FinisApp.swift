@@ -10,7 +10,9 @@ struct FinisApp: App {
         Window("Finis", id: "main") {
             RootView()
                 .environment(dependencies.navigation)
+                .environment(dependencies.playerModel)
                 .environment(dependencies.focusViewModel)
+                .environment(dependencies.shopViewModel)
                 .environment(dependencies.settingsStore)
                 .frame(minWidth: 680, minHeight: 600)
         }
@@ -20,9 +22,10 @@ struct FinisApp: App {
         .commands {
             CommandGroup(replacing: .appSettings) {
                 Button("Settings…") {
-                    dependencies.navigation.selection = .settings
+                    dependencies.navigation.select(.settings)
                 }
                 .keyboardShortcut(",", modifiers: .command)
+                .disabled(dependencies.navigation.isLocked)
             }
         }
     }

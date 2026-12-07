@@ -48,7 +48,7 @@ public struct FocusTimer: Sendable {
         let outcome = SessionOutcome(
             session: session,
             completedAt: date,
-            coinsEarned: rewardPolicy.coins(forFocusedDuration: session.plannedDuration)
+            asteroidsEarned: rewardPolicy.asteroids(forFocusedDuration: session.plannedDuration)
         )
         phase = .completed(outcome)
         return outcome
