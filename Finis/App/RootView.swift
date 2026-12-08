@@ -11,8 +11,10 @@ struct RootView: View {
     var body: some View {
         HStack(spacing: 0) {
             SidebarView()
+                .background(Theme.Palette.sidebar, in: sidebarShape)
+                .hairlineBorder(cornerRadius: Theme.Radius.panel)
+                .padding([.leading, .vertical], Theme.Layout.sidebarInset)
                 .frame(width: Theme.Layout.sidebarWidth)
-                .background(Theme.Palette.sidebar)
                 .frame(width: showsSidebar ? Theme.Layout.sidebarWidth : 0, alignment: .trailing)
                 .clipped()
                 .opacity(showsSidebar ? 1 : 0)
@@ -52,6 +54,10 @@ struct RootView: View {
 
     /// Follows the navigation lock; once on screen, changes are applied explicitly so they
     /// can be animated (or deferred behind a fade with Reduce Motion).
+    private var sidebarShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: Theme.Radius.panel, style: .continuous)
+    }
+
     private var showsSidebar: Bool {
         sidebarOverride ?? !navigation.isLocked
     }

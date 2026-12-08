@@ -1,7 +1,7 @@
 import FinisCore
 import SwiftUI
 
-/// Idle: toggles Deep Focus and summarizes the active list. Running: a quiet indicator.
+/// Idle: toggles Deep Focus and summarizes the active list. Running: a quiet indicator with the same summary.
 struct DeepFocusChip: View {
     let isRunning: Bool
 
@@ -13,7 +13,7 @@ struct DeepFocusChip: View {
     var body: some View {
         if isRunning {
             if deepFocus.isEnabled {
-                Label("Deep Focus on", systemImage: "shield.lefthalf.filled")
+                Label(summary, systemImage: "shield.lefthalf.filled")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(Theme.Palette.tertiaryText)
             }

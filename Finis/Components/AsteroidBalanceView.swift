@@ -18,7 +18,7 @@ struct AsteroidBalanceView: View {
         }
         .padding(.horizontal, Theme.Spacing.medium)
         .frame(height: 34)
-        .hairlineBorder()
+        .capsuleBorder()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(balance) asteroids")
     }

@@ -14,7 +14,7 @@ struct DeepFocusSettingsSection: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.small) {
             SettingsSection("Deep Focus") {
                 Toggle(isOn: binding(\.isEnabled)) {
-                    SettingsRowLabel("Block distracting apps", detail: "During a session, blocked apps are hidden behind a Finis shield.")
+                    SettingsRowLabel("Block distracting apps", detail: "During a session, the windows of blocked apps are covered by Finis.")
                 }
                 .toggleStyle(.flat)
                 .settingsRow()
@@ -36,7 +36,7 @@ struct DeepFocusSettingsSection: View {
                 }
                 .opacity(deepFocus.isEnabled ? 1 : 0.45)
             }
-            Text("Finis, Finder, System Settings and Activity Monitor are always allowed.")
+            Text("Finis, Finder, System Settings and Activity Monitor are always allowed. Only apps are blocked here; websites in your browser are blocked by the Finis Focus extension.")
                 .font(Theme.Typography.caption)
                 .foregroundStyle(Theme.Palette.tertiaryText)
         }
@@ -44,8 +44,8 @@ struct DeepFocusSettingsSection: View {
 
     private var modeDetail: String {
         switch deepFocus.mode {
-        case .blocklist: "Everything runs except the apps below."
-        case .allowlist: "Only the apps below run; everything else is blocked."
+        case .blocklist: "Only the apps below are blocked."
+        case .allowlist: "Every app except the ones below is blocked."
         }
     }
 

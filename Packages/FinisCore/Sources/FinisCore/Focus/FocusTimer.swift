@@ -24,15 +24,17 @@ public struct FocusTimer: Sendable {
         self.durationPolicy = durationPolicy
     }
 
+    /// - Parameter enforcesPolicy: Pass `false` (debug tooling only) to accept any positive duration.
     public mutating func start(
         duration: TimeInterval,
         at date: Date,
-        collectible: CollectibleID? = nil
+        collectible: CollectibleID? = nil,
+        enforcesPolicy: Bool = true
     ) throws(FocusTimerError) {
         if case .running = phase {
             throw .alreadyRunning
         }
-        guard durationPolicy.contains(duration) else {
+        guard enforcesPolicy ? durationPolicy.contains(duration) : duration.isFinite && duration > 0 else {
             throw .invalidDuration
         }
         phase = .running(FocusSession(startedAt: date, plannedDuration: duration, collectible: collectible))

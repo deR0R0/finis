@@ -6,8 +6,11 @@ import FinisCore
 @MainActor
 final class DebugTools {
     static let seedSampleMonthArgument = "FinisSeedSampleMonth"
+    static let testSessionArgument = "FinisDebugTestSession"
+    static let testSessionDuration: TimeInterval = 120
 
     private let playerStore: PlayerStore
+    private let focusViewModel: FocusViewModel
     private let historyStore: SessionHistoryStore
     private let rewardPolicy: any RewardPolicy
     private let calendar: Calendar
@@ -15,20 +18,33 @@ final class DebugTools {
     init(
         playerStore: PlayerStore,
         historyStore: SessionHistoryStore,
+        focusViewModel: FocusViewModel,
         rewardPolicy: any RewardPolicy,
         calendar: Calendar = .autoupdatingCurrent
     ) {
         self.playerStore = playerStore
+        self.focusViewModel = focusViewModel
         self.historyStore = historyStore
         self.rewardPolicy = rewardPolicy
         self.calendar = calendar
     }
 
-    /// Handles `-FinisSeedSampleMonth YES`.
+    /// Handles `-FinisSeedSampleMonth YES` and `-FinisDebugTestSession <seconds>`.
     func handleLaunchArguments(_ defaults: UserDefaults = .standard) {
         if defaults.bool(forKey: Self.seedSampleMonthArgument) {
             seedSampleMonth()
         }
+        let testSeconds = defaults.double(forKey: Self.testSessionArgument)
+        if testSeconds > 0, focusViewModel.runningSession == nil {
+            startTestSession(duration: testSeconds)
+        }
+    }
+
+    /// Starts a real session shorter than the duration policy allows, for Deep Focus checks.
+    func startTestSession(duration: TimeInterval = testSessionDuration) {
+        guard focusViewModel.runningSession == nil else { return }
+        if focusViewModel.isImmersive { focusViewModel.dismissResult() }
+        focusViewModel.startTestSession(duration: duration)
     }
 
     private static let sampleCollectibles: [CollectibleID] = [

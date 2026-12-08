@@ -42,9 +42,9 @@ public final class FocusEngine {
         rewardPolicy.asteroids(forFocusedDuration: duration, multiplier: profile.focus.multiplier)
     }
 
-    public func start(duration: TimeInterval) throws {
+    public func start(duration: TimeInterval, enforcesPolicy: Bool = true) throws {
         var nextTimer = timer
-        try nextTimer.start(duration: duration, at: dateProvider.now(), collectible: profile.focus)
+        try nextTimer.start(duration: duration, at: dateProvider.now(), collectible: profile.focus, enforcesPolicy: enforcesPolicy)
         if case let .running(session) = nextTimer.phase {
             try playerStore.update { $0.activeSession = session }
         }

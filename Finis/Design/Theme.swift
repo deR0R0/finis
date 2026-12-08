@@ -14,7 +14,7 @@ enum Theme {
         static let fill = Color.white.opacity(0.04)
         static let hoverFill = Color.white.opacity(0.07)
         static let track = Color.white.opacity(0.1)
-        static let sidebar = Color.black.opacity(0.35)
+        static let sidebar = Color(white: 0.04).opacity(0.85)
     }
 
     enum Rarity {
@@ -28,6 +28,7 @@ enum Theme {
         static let small: CGFloat = 6
         static let medium: CGFloat = 8
         static let large: CGFloat = 10
+        static let panel: CGFloat = 18
     }
 
     enum Spacing {
@@ -40,12 +41,12 @@ enum Theme {
 
     enum Layout {
         static let sidebarWidth: CGFloat = 200
+        static let sidebarInset: CGFloat = 10
         static let titleBarInset: CGFloat = 44
         static let hairlineWidth: CGFloat = 1
     }
 
     enum Typography {
-        static let wordmark = Font.system(size: 13, weight: .semibold)
         static let pageTitle = Font.system(size: 22, weight: .semibold)
         static let title = Font.system(size: 17, weight: .semibold)
         static let body = Font.system(size: 13)
@@ -55,7 +56,6 @@ enum Theme {
         static let countdown = Font.system(size: 56, weight: .thin).monospacedDigit()
         static let mono = Font.system(size: 12, design: .monospaced)
 
-        static let wordmarkTracking: CGFloat = 4
         static let headingTracking: CGFloat = -0.4
         static let labelTracking: CGFloat = 1.2
     }
@@ -69,6 +69,14 @@ extension View {
         overlay {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .strokeBorder(color, lineWidth: Theme.Layout.hairlineWidth)
+        }
+    }
+}
+
+extension View {
+    func capsuleBorder(_ color: Color = Theme.Palette.hairline) -> some View {
+        overlay {
+            Capsule().strokeBorder(color, lineWidth: Theme.Layout.hairlineWidth)
         }
     }
 }

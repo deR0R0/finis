@@ -5,9 +5,8 @@ struct FocusView: View {
     @Environment(FocusViewModel.self) private var viewModel
     @Environment(PlayerModel.self) private var playerModel
     @Environment(SettingsStore.self) private var settingsStore
-    @State private var confirmsAbandon = false
-
     var body: some View {
+        @Bindable var viewModel = viewModel
         VStack(spacing: 0) {
             Spacer(minLength: 12)
             dial
@@ -23,7 +22,7 @@ struct FocusView: View {
         .padding(.top, Theme.Layout.titleBarInset - Theme.Spacing.xLarge)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.smooth(duration: 0.5), value: viewModel.phase)
-        .giveUpConfirmation(isPresented: $confirmsAbandon, giveUp: viewModel.giveUp)
+        .giveUpConfirmation(isPresented: $viewModel.isConfirmingGiveUp, giveUp: viewModel.giveUp)
         .alert("Something went wrong", isPresented: errorAlertIsPresented) {
             Button("OK", action: dismissErrors)
         } message: {
@@ -168,7 +167,7 @@ struct FocusView: View {
             case .running:
                 VStack(spacing: Theme.Spacing.medium) {
                     Button {
-                        confirmsAbandon = true
+                        viewModel.isConfirmingGiveUp = true
                     } label: {
                         Label("Give Up", systemImage: "xmark")
                             .frame(maxWidth: .infinity)

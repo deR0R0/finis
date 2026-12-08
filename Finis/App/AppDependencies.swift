@@ -61,7 +61,12 @@ final class AppDependencies {
         appGuard = AppGuard(focusViewModel: focusViewModel, settingsStore: settingsStore)
         shopViewModel = ShopViewModel(engine: ChestEngine(playerStore: playerStore, dateProvider: dateProvider))
         #if DEBUG
-        debugTools = DebugTools(playerStore: playerStore, historyStore: historyStore, rewardPolicy: rewardPolicy)
+        debugTools = DebugTools(
+            playerStore: playerStore,
+            historyStore: historyStore,
+            focusViewModel: focusViewModel,
+            rewardPolicy: rewardPolicy
+        )
         debugTools.handleLaunchArguments()
         #endif
     }

@@ -33,6 +33,8 @@ struct FinisApp: App {
                 Button("Seed Sample Month", action: dependencies.debugTools.seedSampleMonth)
                 Button("Add 10,000 Asteroids") { dependencies.debugTools.addAsteroids() }
                 Button("Use Up Focus Planet", action: dependencies.debugTools.useUpFocusPlanet)
+                Button("Start Test Session (2 min)") { dependencies.debugTools.startTestSession() }
+                    .disabled(dependencies.focusViewModel.runningSession != nil)
                 Divider()
                 Button("Reset Progress", action: dependencies.debugTools.resetProgress)
             }

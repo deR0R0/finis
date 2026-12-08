@@ -31,6 +31,22 @@ struct FinisCoreTests {
     }
 
     @Test
+    func timerAcceptsAnyPositiveDurationWhenNotEnforcingPolicy() throws {
+        let start = Date(timeIntervalSince1970: 1_000)
+        var timer = FocusTimer(durationPolicy: .standard)
+
+        #expect(throws: FocusTimerError.invalidDuration) {
+            try timer.start(duration: 0, at: start, enforcesPolicy: false)
+        }
+        try timer.start(duration: 20, at: start, enforcesPolicy: false)
+        guard case let .running(session) = timer.phase else {
+            Issue.record("Expected a running session")
+            return
+        }
+        #expect(session.plannedDuration == 20)
+    }
+
+    @Test
     func timerTransitionsAndValidatesDuration() throws {
         let start = Date(timeIntervalSince1970: 1_000)
         var timer = FocusTimer(durationPolicy: .debug)

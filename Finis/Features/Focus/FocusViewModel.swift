@@ -9,6 +9,8 @@ final class FocusViewModel {
     private(set) var currentTime: Date
     private var selectedDurationState: TimeInterval
     private(set) var errorMessage: String?
+    /// The give-up confirmation is showing on the Focus page; Deep Focus overlays request it too.
+    var isConfirmingGiveUp = false
 
     private let engine: FocusEngine
     private let settingsStore: SettingsStore
@@ -103,8 +105,19 @@ final class FocusViewModel {
     }
 
     func start() {
+        start(duration: selectedDuration, enforcesPolicy: true)
+    }
+
+    #if DEBUG
+    /// Starts a session of any length, bypassing the duration policy.
+    func startTestSession(duration: TimeInterval) {
+        start(duration: duration, enforcesPolicy: false)
+    }
+    #endif
+
+    private func start(duration: TimeInterval, enforcesPolicy: Bool) {
         do {
-            try engine.start(duration: selectedDuration)
+            try engine.start(duration: duration, enforcesPolicy: enforcesPolicy)
             synchronizeFromEngine()
             startTicker()
         } catch {
@@ -113,6 +126,7 @@ final class FocusViewModel {
     }
 
     func giveUp() {
+        isConfirmingGiveUp = false
         do {
             try engine.abandon()
             synchronizeFromEngine()
